@@ -57,7 +57,7 @@ export default function HomePage() {
             Organisations that cannot afford to miss a frame
           </h2>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">
-            Publicly listed on kookree.ai as organisations that trust and use Kookree.
+            Real logos from the organisations publicly listed on kookree.ai. Select any mark to open its chapter.
           </p>
           <div className="mt-8">
             <LogoWall />

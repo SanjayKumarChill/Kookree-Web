@@ -56,7 +56,13 @@ export default function CustomersPage() {
         </div>
         <div className="container-site mt-12">
           <h2 className="font-display text-2xl font-semibold">Trusted and used by</h2>
-          <p className="mt-2 text-sm text-muted">As listed on kookree.ai.</p>
+          <p className="mt-2 text-sm text-muted">
+            As listed on kookree.ai.{" "}
+            <Link href="/organisations" className="font-medium text-periwinkle">
+              Open the organisation chapters
+            </Link>
+            .
+          </p>
           <div className="mt-5 flex flex-wrap gap-2">
             {trustedBy.map((name) => (
               <span key={name} className="rounded-full border border-black/10 bg-white px-3 py-2 text-sm">

@@ -19,6 +19,7 @@ export const nav = [
   { href: "/technology", label: "Technology" },
   { href: "/security", label: "Security" },
   { href: "/customers", label: "Customers" },
+  { href: "/organisations", label: "Organisations" },
   { href: "/resources", label: "Resources" },
   { href: "/company", label: "Company" },
 ] as const;
@@ -46,6 +47,7 @@ export const footerNav = {
     { href: "/company#team", label: "Leadership" },
     { href: "/company#careers", label: "Careers" },
     { href: "/customers", label: "Case studies" },
+    { href: "/organisations", label: "Organisations" },
     { href: "/resources", label: "Insights" },
     { href: "/contact", label: "Contact" },
   ],
