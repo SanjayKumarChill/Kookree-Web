@@ -264,6 +264,35 @@ body {
   to { transform: translateX(-50%); }
 }
 
+.prose-kookree h2,
+.prose-kookree h3 {
+  font-family: var(--font-jakarta), "Plus Jakarta Sans", sans-serif;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  margin-top: 1.4rem;
+}
+
+.prose-kookree p,
+.prose-kookree li {
+  margin-top: 0.75rem;
+}
+
+.prose-kookree ul,
+.prose-kookree ol {
+  padding-left: 1.2rem;
+}
+
+.prose-kookree a {
+  color: var(--periwinkle);
+  font-weight: 600;
+}
+
+.prose-kookree blockquote {
+  margin-top: 1rem;
+  border-left: 3px solid var(--bird);
+  padding-left: 1rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .scanline, .live-dot, .btn, .logo-marquee-track { animation: none; }

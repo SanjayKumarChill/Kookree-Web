@@ -20,7 +20,7 @@ export const nav = [
   { href: "/security", label: "Security" },
   { href: "/customers", label: "Customers" },
   { href: "/organisations", label: "Organisations" },
-  { href: "/resources", label: "Resources" },
+  { href: "/blog", label: "Blog" },
   { href: "/company", label: "Company" },
 ] as const;
 
@@ -45,10 +45,10 @@ export const footerNav = {
   Company: [
     { href: "/company", label: "About Kookree" },
     { href: "/company#team", label: "Leadership" },
-    { href: "/company#careers", label: "Careers" },
+    { href: "/careers", label: "Careers" },
     { href: "/customers", label: "Case studies" },
     { href: "/organisations", label: "Organisations" },
-    { href: "/resources", label: "Insights" },
+    { href: "/blog", label: "Blog" },
     { href: "/contact", label: "Contact" },
   ],
   Trust: [

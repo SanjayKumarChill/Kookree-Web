@@ -42,10 +42,10 @@ export function BirdMark({
   );
 }
 
-export function Logo({ tone = "dark", compact = false }: LogoProps) {
+export function Logo({ tone = "dark", compact = false, href = "/" }: LogoProps & { href?: string }) {
   const word = tone === "dark" ? "text-white" : "text-charcoal";
   return (
-    <Link href="/" className="inline-flex items-center gap-2.5" aria-label="Kookree home">
+    <Link href={href} className="inline-flex items-center gap-2.5" aria-label={href === "/admin" ? "Admin home" : "Kookree home"}>
       <span
         className={`inline-flex h-10 w-10 items-center justify-center rounded-full ${
           tone === "dark" ? "bg-[#f6f4ef]" : "bg-transparent"

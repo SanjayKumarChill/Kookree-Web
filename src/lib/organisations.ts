@@ -10,6 +10,7 @@ export type Organisation = {
   logoTone: "dark" | "light";
   capabilities: string[];
   paragraph: string;
+  websiteUrl?: string;
 };
 
 export const organisations: Organisation[] = [

@@ -22,9 +22,10 @@ export default function PrivacyPage() {
           <h2 className="font-display text-2xl font-semibold">Data we collect</h2>
           <p>
             When you contact us or request a demo, we may collect your name, work email, organisation, telephone number,
-            industry, deployment preferences, and the content of your message. Our website may also collect standard
-            technical logs such as IP address, browser type, and pages visited, where needed to operate and secure the
-            site.
+            industry, deployment preferences, and the content of your message. Enquiry records are stored so the team can
+            respond. Our website may also collect standard technical logs such as IP address, browser type, and pages
+            visited, where needed to operate and secure the site. If you accept analytics, we use Vercel Analytics to
+            understand which pages are useful. You can decline analytics in the cookie banner.
           </p>
           <h2 className="font-display text-2xl font-semibold">How we use data</h2>
           <p>

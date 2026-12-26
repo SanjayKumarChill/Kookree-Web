@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useMemo, useRef, useState } from "react";
+import { Honeypot, TurnstileField } from "@/components/enquiry-fields";
 import { company } from "@/lib/site";
 
 const industries = [
@@ -62,21 +63,23 @@ function validEmail(value: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
 
-export function DemoForm() {
+export function DemoForm({ contactEmail = company.email }: { contactEmail?: string }) {
   const slots = useMemo(() => upcomingSlots(), []);
   const successRef = useRef<HTMLDivElement>(null);
   const [form, setForm] = useState<FormState>(emptyForm);
   const [slot, setSlot] = useState(slots[0]?.id ?? "");
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
-  const [status, setStatus] = useState<"idle" | "ready">("idle");
-  const [mailto, setMailto] = useState("");
-  const [summary, setSummary] = useState("");
+  const [status, setStatus] = useState<"idle" | "sending" | "ready" | "error">("idle");
+  const [message, setMessage] = useState("");
+  const [fallbackEmail, setFallbackEmail] = useState("");
+  const [honeypot, setHoneypot] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((current) => ({ ...current, [key]: value }));
   }
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const nextErrors: Partial<Record<keyof FormState, string>> = {};
     if (!form.name.trim()) nextErrors.name = "Enter your name.";
@@ -96,79 +99,75 @@ export function DemoForm() {
     }
 
     const chosen = slots.find((item) => item.id === slot);
-    if (!chosen) return;
-
-    const body = [
-      `Name: ${form.name.trim()}`,
-      `Work email: ${form.email.trim()}`,
-      `Company: ${form.company.trim()}`,
-      `Industry: ${form.industry}`,
-      `Camera count: ${form.cameras}`,
-      `Deployment: ${form.deployment}`,
-      `Preferred slot: ${chosen.label}`,
-      "",
-      "Use case:",
-      form.useCase.trim(),
-    ].join("\n");
-
-    setSummary(body);
-    setMailto(`mailto:${company.email}?subject=${encodeURIComponent("Sensemaker demo request")}&body=${encodeURIComponent(body)}`);
-    setStatus("ready");
-    window.setTimeout(() => successRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+    setStatus("sending");
+    setMessage("");
+    try {
+      const response = await fetch("/api/enquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kind: "demo",
+          name: form.name.trim(),
+          email: form.email.trim(),
+          company: form.company.trim(),
+          industry: form.industry,
+          cameras: form.cameras,
+          deployment: form.deployment,
+          useCase: form.useCase.trim(),
+          message: form.useCase.trim(),
+          slot: chosen?.label ?? "",
+          companyWebsite: honeypot,
+          turnstileToken,
+        }),
+      });
+      const result = (await response.json()) as { error?: string; stored?: boolean; emailed?: boolean; fallbackEmail?: string };
+      if (!response.ok) {
+        setStatus("error");
+        setMessage(result.error || "The request could not be sent. Please try again.");
+        return;
+      }
+      if (!result.stored && !result.emailed) setFallbackEmail(result.fallbackEmail || contactEmail);
+      setStatus("ready");
+      window.setTimeout(() => successRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+    } catch {
+      setStatus("error");
+      setMessage(`The request could not be sent. Please email ${contactEmail}.`);
+    }
   }
 
   if (status === "ready") {
     return (
       <div ref={successRef} className="card-light scroll-mt-28 rounded-[28px] p-6">
-        <h2 className="font-display text-2xl font-semibold">Demo request prepared</h2>
+        <h2 className="font-display text-2xl font-semibold">Demo request received</h2>
         <p className="mt-3 text-sm leading-6 text-muted">
-          Your details are ready to send to {company.email}. Open the email draft to deliver the request to the Kookree
-          team. You can also call {company.phone}.
+          Thank you. The Kookree team will review your request and reply to {form.email}. You can also call {company.phone}.
         </p>
-        <pre className="mt-4 overflow-x-auto rounded-2xl bg-paper-2 p-4 text-xs leading-5 whitespace-pre-wrap">{summary}</pre>
-        <div className="mt-5 flex flex-wrap gap-3">
-          <a className="btn btn-dark" href={mailto}>
-            Send via email
-          </a>
-          <button type="button" className="btn btn-outline" onClick={() => setStatus("idle")}>
-            Edit request
-          </button>
-        </div>
+        {fallbackEmail ? (
+          <p className="mt-3 text-sm leading-6 text-muted">
+            Online delivery is not connected on this copy of the site yet. Please also email{" "}
+            <a className="font-semibold text-periwinkle" href={`mailto:${fallbackEmail}`}>
+              {fallbackEmail}
+            </a>
+            .
+          </p>
+        ) : null}
+        <button type="button" className="btn btn-outline mt-5" onClick={() => setStatus("idle")}>
+          Send another request
+        </button>
       </div>
     );
   }
 
   return (
-    <form onSubmit={onSubmit} className="card-light rounded-[28px] p-6" noValidate>
+    <form onSubmit={onSubmit} className="card-light relative rounded-[28px] p-6" noValidate>
+      <Honeypot value={honeypot} onChange={setHoneypot} />
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="name" label="Name" value={form.name} error={errors.name} onChange={(value) => update("name", value)} autoComplete="name" />
-        <Field
-          id="email"
-          label="Work email"
-          type="email"
-          value={form.email}
-          error={errors.email}
-          onChange={(value) => update("email", value)}
-          autoComplete="email"
-        />
-        <Field
-          id="company"
-          label="Company"
-          value={form.company}
-          error={errors.company}
-          onChange={(value) => update("company", value)}
-          autoComplete="organization"
-        />
+        <Field id="email" label="Work email" type="email" value={form.email} error={errors.email} onChange={(value) => update("email", value)} autoComplete="email" />
+        <Field id="company" label="Company" value={form.company} error={errors.company} onChange={(value) => update("company", value)} autoComplete="organization" />
         <Select id="industry" label="Industry" value={form.industry} error={errors.industry} options={industries} onChange={(value) => update("industry", value)} />
         <Select id="cameras" label="Camera count" value={form.cameras} error={errors.cameras} options={cameraRanges} onChange={(value) => update("cameras", value)} />
-        <Select
-          id="deployment"
-          label="Deployment preference"
-          value={form.deployment}
-          error={errors.deployment}
-          options={deployments}
-          onChange={(value) => update("deployment", value)}
-        />
+        <Select id="deployment" label="Deployment preference" value={form.deployment} error={errors.deployment} options={deployments} onChange={(value) => update("deployment", value)} />
       </div>
       <label className="mt-4 block text-sm font-medium" htmlFor="useCase">
         Use case
@@ -200,8 +199,10 @@ export function DemoForm() {
           ))}
         </div>
       </fieldset>
-      <button type="submit" className="btn btn-dark mt-6">
-        Prepare demo request
+      <TurnstileField onToken={setTurnstileToken} />
+      {status === "error" ? <p className="mt-4 text-sm text-ember">{message}</p> : null}
+      <button type="submit" className="btn btn-dark mt-6" disabled={status === "sending"}>
+        {status === "sending" ? "Sending request…" : "Send demo request"}
       </button>
     </form>
   );

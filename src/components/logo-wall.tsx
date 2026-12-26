@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { organisations } from "@/lib/organisations";
+import { organisations as fallbackOrganisations, type Organisation } from "@/lib/organisations";
 
-export function LogoWall() {
+export function LogoWall({ organisations = fallbackOrganisations }: { organisations?: Organisation[] }) {
   const loop = [...organisations, ...organisations];
 
   return (
@@ -16,7 +16,7 @@ export function LogoWall() {
               className={`logo-marquee-item ${org.logoTone === "light" ? "bg-[#1a1d21]" : "bg-white"}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={org.logo} alt="" className="max-h-10 w-auto max-w-[148px] object-contain" />
+              <img src={org.logo} alt={org.logoAlt} className="max-h-10 w-auto max-w-[148px] object-contain" />
             </span>
           ))}
         </div>

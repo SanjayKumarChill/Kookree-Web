@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
-import { organisations } from "@/lib/organisations";
+import { organisations as fallbackOrganisations, type Organisation } from "@/lib/organisations";
 
-export function OrganisationsShowcase() {
+export function OrganisationsShowcase({ organisations = fallbackOrganisations }: { organisations?: Organisation[] }) {
   const reduceMotion = useReducedMotion();
   const pageRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(organisations[0]?.slug ?? "");
@@ -30,11 +30,11 @@ export function OrganisationsShowcase() {
 
     nodes.forEach((node) => observer.observe(node));
     return () => observer.disconnect();
-  }, []);
+  }, [organisations]);
 
   const activeIndex = useMemo(
     () => Math.max(0, organisations.findIndex((org) => org.slug === active)),
-    [active],
+    [active, organisations],
   );
 
   return (

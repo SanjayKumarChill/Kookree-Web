@@ -1,30 +1,20 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { CtaBanner } from "@/components/cta-banner";
 import { PageHero } from "@/components/page-hero";
-import { company, team } from "@/lib/site";
+import { getTeam } from "@/lib/content";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Company",
-  description:
-    "Kookree Pte Ltd is a Singapore AI company founded in 2022. Meet the leadership team, backing, press, and careers contact.",
+  description: "Kookree Pte Ltd is a Singapore AI company founded in 2022. Meet the leadership team, backing, press, and careers contact.",
+  alternates: { canonical: "/company" },
 };
 
-const careers = [
-  {
-    title: "Applied AI and computer vision",
-    body: "Model, evaluation, and deployment work behind Sensemaker.",
-  },
-  {
-    title: "Platform and integration engineering",
-    body: "Camera ingest, on-premise delivery, and operator interfaces.",
-  },
-  {
-    title: "Enterprise and public-sector engagement",
-    body: "Scoping pilots with security, government, and industry teams.",
-  },
-];
+export default async function CompanyPage() {
+  const team = await getTeam();
 
-export default function CompanyPage() {
   return (
     <>
       <PageHero
@@ -63,7 +53,11 @@ export default function CompanyPage() {
           <h2 className="font-display text-3xl font-semibold tracking-[-0.03em]">Leadership</h2>
           <div className="mt-8 grid gap-4 md:grid-cols-2">
             {team.map((person) => (
-              <article key={person.name} className="card-light rounded-[24px] p-6">
+              <article key={person.id} className="card-light rounded-[24px] p-6">
+                {person.photoUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={person.photoUrl} alt={`${person.name}, ${person.role}`} className="mb-4 h-20 w-20 rounded-full object-cover" />
+                ) : null}
                 <h3 className="font-display text-xl font-semibold">{person.name}</h3>
                 <p className="mt-1 text-sm font-medium text-periwinkle">{person.role}</p>
                 <p className="mt-3 text-sm leading-6 text-muted">{person.bio}</p>
@@ -106,27 +100,15 @@ export default function CompanyPage() {
         </div>
       </section>
 
-      <section id="careers" className="scroll-mt-28 bg-ink py-16 text-white">
+      <section className="bg-ink py-16 text-white">
         <div className="container-site">
           <h2 className="font-display text-3xl font-semibold tracking-[-0.03em]">Careers</h2>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-white/70">
-            Kookree is a small Singapore team. If you want to work on video understanding, write to us with your
-            background. There is no separate applicant portal.
+            Open roles are listed on the careers page. If you want to work on video understanding, you can also write with your background.
           </p>
-          <div className="mt-8 grid gap-4 md:grid-cols-3">
-            {careers.map((role) => (
-              <article key={role.title} className="rounded-[24px] border border-white/10 bg-white/[0.03] p-5">
-                <h3 className="font-display text-lg font-semibold">{role.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-white/65">{role.body}</p>
-                <a
-                  className="mt-4 inline-flex text-sm font-semibold text-bird"
-                  href={`mailto:${company.email}?subject=${encodeURIComponent(`Careers: ${role.title}`)}`}
-                >
-                  Email your interest
-                </a>
-              </article>
-            ))}
-          </div>
+          <Link href="/careers" className="btn btn-primary mt-6">
+            View open roles
+          </Link>
         </div>
       </section>
       <CtaBanner />

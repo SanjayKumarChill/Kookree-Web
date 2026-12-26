@@ -1,8 +1,10 @@
 import type { MetadataRoute } from "next";
-import { articles } from "@/lib/articles";
+import { getPosts } from "@/lib/content";
+import { siteUrl } from "@/lib/supabase/env";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const base = "https://kookree.ai";
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const base = siteUrl();
+  const posts = await getPosts();
   const routes = [
     "",
     "/platform",
@@ -11,7 +13,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/security",
     "/customers",
     "/organisations",
-    "/resources",
+    "/blog",
+    "/careers",
     "/company",
     "/contact",
     "/privacy",
@@ -21,11 +24,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...routes.map((route) => ({
       url: `${base}${route}`,
-      lastModified: new Date("2026-12-20"),
+      lastModified: new Date(),
     })),
-    ...articles.map((article) => ({
-      url: `${base}/resources/${article.slug}`,
-      lastModified: new Date("2026-12-20"),
+    ...posts.map((post) => ({
+      url: `${base}/blog/${post.slug}`,
+      lastModified: new Date(),
     })),
   ];
 }

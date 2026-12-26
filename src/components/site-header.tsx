@@ -5,12 +5,16 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { Menu, X } from "lucide-react";
+import { LanguageToggle, useLocale } from "@/components/language-toggle";
 import { Logo } from "@/components/logo";
+import { copy } from "@/lib/i18n";
 import { nav } from "@/lib/site";
 
 export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const { locale } = useLocale();
+  const labels = copy[locale];
 
   useEffect(() => {
     setOpen(false);
@@ -31,14 +35,15 @@ export function SiteHeader() {
                   active ? "text-white" : "text-white/70 hover:text-white"
                 }`}
               >
-                {item.label}
+                {labels.nav[item.href as keyof typeof labels.nav] ?? item.label}
               </Link>
             );
           })}
         </nav>
         <div className="flex items-center gap-2">
+          <LanguageToggle />
           <Link href="/contact" className="btn btn-primary hidden sm:inline-flex">
-            Book a Demo
+            {labels.bookDemo}
           </Link>
           <button
             type="button"
@@ -57,7 +62,7 @@ export function SiteHeader() {
           <nav className="container-site flex flex-col gap-1 py-4" aria-label="Mobile">
             {nav.map((item) => (
               <Link key={item.href} href={item.href} className="rounded-xl px-3 py-3 text-white/85">
-                {item.label}
+                {labels.nav[item.href as keyof typeof labels.nav] ?? item.label}
               </Link>
             ))}
             <Link href="/contact" className="rounded-xl px-3 py-3 text-white/85">

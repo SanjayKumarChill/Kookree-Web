@@ -2,7 +2,23 @@ import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { company, footerNav } from "@/lib/site";
 
-export function SiteFooter() {
+export function SiteFooter({
+  settings,
+}: {
+  settings?: {
+    address: string;
+    contactEmail: string;
+    phone: string;
+    phoneHref: string;
+    linkedinUrl: string;
+  };
+}) {
+  const address = settings?.address ?? company.address;
+  const email = settings?.contactEmail ?? company.email;
+  const phone = settings?.phone ?? company.phone;
+  const phoneHref = settings?.phoneHref ?? company.phoneHref;
+  const linkedin = settings?.linkedinUrl ?? company.linkedin;
+
   return (
     <footer className="bg-ink text-white">
       <div className="container-site grid gap-10 py-16 md:grid-cols-2 lg:grid-cols-6">
@@ -13,14 +29,14 @@ export function SiteFooter() {
             Search, alert, and review footage in plain language.
           </p>
           <p className="mt-5 text-sm leading-6 text-white/70">
-            {company.address}
+            {address}
             <br />
-            <a className="inline-flex min-h-11 items-center hover:text-white" href={`mailto:${company.email}`}>
-              {company.email}
+            <a className="inline-flex min-h-11 items-center hover:text-white" href={`mailto:${email}`}>
+              {email}
             </a>
             <br />
-            <a className="inline-flex min-h-11 items-center hover:text-white" href={company.phoneHref}>
-              {company.phone}
+            <a className="inline-flex min-h-11 items-center hover:text-white" href={phoneHref}>
+              {phone}
             </a>
           </p>
         </div>
@@ -49,7 +65,7 @@ export function SiteFooter() {
             <Link href="/terms" className="inline-flex min-h-11 items-center hover:text-white">
               Terms & Conditions
             </Link>
-            <a href={company.linkedin} className="inline-flex min-h-11 items-center hover:text-white" rel="noreferrer" target="_blank">
+            <a href={linkedin} className="inline-flex min-h-11 items-center hover:text-white" rel="noreferrer" target="_blank">
               LinkedIn
             </a>
           </div>
