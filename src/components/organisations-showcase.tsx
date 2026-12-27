@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
+import { useI18n } from "@/components/locale-provider";
 import { organisations as fallbackOrganisations, type Organisation } from "@/lib/organisations";
 
 export function OrganisationsShowcase({ organisations = fallbackOrganisations }: { organisations?: Organisation[] }) {
+  const { t } = useI18n();
   const reduceMotion = useReducedMotion();
   const pageRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(organisations[0]?.slug ?? "");
@@ -58,14 +60,14 @@ export function OrganisationsShowcase({ organisations = fallbackOrganisations }:
       <div className="container-site grid gap-8 py-10 lg:grid-cols-[240px_minmax(0,1fr)] lg:py-16">
         <aside className="hidden lg:block">
           <div className="sticky top-28">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-periwinkle">Progress</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-periwinkle">{t.organisations.progress}</p>
             <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-mist">
               <motion.div className="h-full rounded-full bg-periwinkle" style={{ width: reduceMotion ? "100%" : progressWidth }} />
             </div>
             <p className="mt-3 text-sm text-muted">
               {String(activeIndex + 1).padStart(2, "0")} / {String(organisations.length).padStart(2, "0")}
             </p>
-            <nav className="mt-5 max-h-[calc(100vh-220px)] space-y-1 overflow-y-auto pr-2" aria-label="Organisation chapters">
+            <nav className="mt-5 max-h-[calc(100vh-220px)] space-y-1 overflow-y-auto pr-2" aria-label={t.organisations.chapters}>
               {organisations.map((org, index) => (
                 <a
                   key={org.slug}
@@ -160,10 +162,10 @@ export function OrganisationsShowcase({ organisations = fallbackOrganisations }:
           </div>
           <div className="mt-10 flex flex-wrap gap-3">
             <Link href="/contact" className="btn btn-dark">
-              Book a Demo
+              {t.organisations.book}
             </Link>
             <Link href="/customers" className="btn btn-outline">
-              View public milestones
+              {t.organisations.milestones}
             </Link>
           </div>
         </div>

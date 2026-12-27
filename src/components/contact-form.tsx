@@ -2,8 +2,21 @@
 
 import { FormEvent, useState } from "react";
 import { Honeypot, TurnstileField } from "@/components/enquiry-fields";
+import { useI18n } from "@/components/locale-provider";
+import { formatMessage, getMessages, type Messages } from "@/messages";
+
+function apiError(message: string | undefined, t: Messages, fallback: string) {
+  if (!message) return fallback;
+  const english = getMessages("en").api;
+  if (message === english.wait) return t.api.wait;
+  if (message === english.check) return t.api.check;
+  if (message === english.spam) return t.api.spam;
+  if (message === english.save) return t.api.save;
+  return message;
+}
 
 export function ContactForm({ contactEmail }: { contactEmail: string }) {
+  const { t } = useI18n();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
@@ -18,7 +31,7 @@ export function ContactForm({ contactEmail }: { contactEmail: string }) {
     event.preventDefault();
     if (!name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || message.trim().length < 8) {
       setStatus("error");
-      setError("Please enter your name, a valid email, and a short message.");
+      setError(t.message.error);
       return;
     }
     setStatus("sending");
@@ -39,25 +52,25 @@ export function ContactForm({ contactEmail }: { contactEmail: string }) {
       const result = (await response.json()) as { error?: string; stored?: boolean; emailed?: boolean; fallbackEmail?: string };
       if (!response.ok) {
         setStatus("error");
-        setError(result.error || `Please email ${contactEmail}.`);
+        setError(apiError(result.error, t, formatMessage(t.message.sendError, { email: contactEmail })));
         return;
       }
       if (!result.stored && !result.emailed) setFallbackEmail(result.fallbackEmail || contactEmail);
       setStatus("ready");
     } catch {
       setStatus("error");
-      setError(`The message could not be sent. Please email ${contactEmail}.`);
+      setError(formatMessage(t.message.sendError, { email: contactEmail }));
     }
   }
 
   if (status === "ready") {
     return (
       <div className="card-light rounded-[28px] p-6">
-        <h2 className="font-display text-2xl font-semibold">Message received</h2>
-        <p className="mt-3 text-sm leading-6 text-muted">Thank you. We will reply to {email}.</p>
+        <h2 className="font-display text-2xl font-semibold">{t.message.successTitle}</h2>
+        <p className="mt-3 text-sm leading-6 text-muted">{formatMessage(t.message.successBody, { email })}</p>
         {fallbackEmail ? (
           <p className="mt-3 text-sm leading-6 text-muted">
-            Please also send the message to{" "}
+            {t.message.fallback}{" "}
             <a className="font-semibold text-periwinkle" href={`mailto:${fallbackEmail}`}>
               {fallbackEmail}
             </a>
@@ -70,29 +83,29 @@ export function ContactForm({ contactEmail }: { contactEmail: string }) {
 
   return (
     <form onSubmit={onSubmit} className="card-light relative rounded-[28px] p-6" noValidate>
-      <h2 className="font-display text-2xl font-semibold">Send a message</h2>
-      <p className="mt-2 text-sm text-muted">For a general question, rather than a demo booking.</p>
+      <h2 className="font-display text-2xl font-semibold">{t.message.title}</h2>
+      <p className="mt-2 text-sm text-muted">{t.message.body}</p>
       <Honeypot value={honeypot} onChange={setHoneypot} />
       <label className="mt-4 block text-sm font-medium">
-        Name
+        {t.message.name}
         <input value={name} onChange={(event) => setName(event.target.value)} className="mt-2 min-h-11 w-full rounded-2xl border border-black/10 px-3 text-sm" />
       </label>
       <label className="mt-4 block text-sm font-medium">
-        Email
+        {t.message.email}
         <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} className="mt-2 min-h-11 w-full rounded-2xl border border-black/10 px-3 text-sm" />
       </label>
       <label className="mt-4 block text-sm font-medium">
-        Organisation
+        {t.message.organisation}
         <input value={company} onChange={(event) => setCompany(event.target.value)} className="mt-2 min-h-11 w-full rounded-2xl border border-black/10 px-3 text-sm" />
       </label>
       <label className="mt-4 block text-sm font-medium">
-        Message
+        {t.message.message}
         <textarea value={message} onChange={(event) => setMessage(event.target.value)} rows={4} className="mt-2 w-full rounded-2xl border border-black/10 px-3 py-3 text-sm" />
       </label>
       <TurnstileField onToken={setTurnstileToken} />
       {status === "error" ? <p className="mt-3 text-sm text-ember">{error}</p> : null}
       <button type="submit" className="btn btn-dark mt-5" disabled={status === "sending"}>
-        {status === "sending" ? "Sending…" : "Send message"}
+        {status === "sending" ? t.message.sending : t.message.send}
       </button>
     </form>
   );

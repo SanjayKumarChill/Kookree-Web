@@ -4,7 +4,7 @@ import { siteUrl } from "@/lib/supabase/env";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
-  const posts = await getPosts();
+  const posts = await getPosts("en");
   const routes = [
     "",
     "/platform",
@@ -22,13 +22,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   return [
-    ...routes.map((route) => ({
-      url: `${base}${route}`,
-      lastModified: new Date(),
-    })),
-    ...posts.map((post) => ({
-      url: `${base}/blog/${post.slug}`,
-      lastModified: new Date(),
-    })),
+    ...routes.flatMap((route) => [
+      {
+        url: `${base}${route}`,
+        lastModified: new Date(),
+        alternates: { languages: { "en-SG": `${base}${route || "/"}`, "zh-Hans": `${base}${route || "/"}?lang=zh` } },
+      },
+    ]),
+    ...posts.flatMap((post) => [
+      {
+        url: `${base}/blog/${post.slug}`,
+        lastModified: new Date(),
+        alternates: {
+          languages: {
+            "en-SG": `${base}/blog/${post.slug}`,
+            "zh-Hans": `${base}/blog/${post.slug}?lang=zh`,
+          },
+        },
+      },
+    ]),
   ];
 }

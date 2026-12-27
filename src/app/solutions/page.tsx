@@ -1,22 +1,22 @@
-import type { Metadata } from "next";
 import { CtaBanner } from "@/components/cta-banner";
 import { PageHero } from "@/components/page-hero";
-import { solutions } from "@/lib/solutions";
+import { getLocale } from "@/lib/locale-server";
+import { localizedMetadata } from "@/lib/page-meta";
+import { getSolutions } from "@/lib/solutions";
+import { getMessages } from "@/messages";
 
-export const metadata: Metadata = {
-  title: "Industry Solutions",
-  description:
-    "Sensemaker solutions for security, government, defence and maritime, aviation MRO, healthcare and elder care, F&B and retail, and smart facilities.",
-};
+export async function generateMetadata() {
+  const t = getMessages(await getLocale());
+  return localizedMetadata("/solutions", t.solutions.metaTitle, t.solutions.metaDescription);
+}
 
-export default function SolutionsPage() {
+export default async function SolutionsPage() {
+  const locale = await getLocale();
+  const t = getMessages(locale);
+  const solutions = getSolutions(locale);
   return (
     <>
-      <PageHero
-        eyebrow="Solutions"
-        title="Video understanding for the environments that already record everything."
-        lede="Each vertical starts from a real operating constraint: too much footage, too few preset classes, and a need to act on a described event."
-      />
+      <PageHero eyebrow={t.solutions.eyebrow} title={t.solutions.title} lede={t.solutions.lede} />
       <section className="bg-paper py-16">
         <div className="container-site space-y-6">
           {solutions.map((solution) => (
@@ -24,15 +24,11 @@ export default function SolutionsPage() {
               <h2 className="font-display text-3xl font-semibold tracking-[-0.03em]">{solution.name}</h2>
               <p className="mt-3 max-w-3xl text-sm leading-6 text-muted">{solution.pain}</p>
               {solution.id === "healthcare" ? (
-                <p className="mt-3 max-w-3xl text-sm leading-6 text-charcoal">
-                  SENSECARE is Kookree’s privacy-preserving early warning and response system for a child-protection
-                  challenge from Singapore’s Ministry of Social and Family Development, recognised in Kookree’s fourth
-                  IMDA Open Innovation Platform win.
-                </p>
+                <p className="mt-3 max-w-3xl text-sm leading-6 text-charcoal">{t.solutions.sensecare}</p>
               ) : null}
               <div className="mt-6 grid gap-6 md:grid-cols-2">
                 <div>
-                  <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-periwinkle">Sample queries</h3>
+                  <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-periwinkle">{t.solutions.queries}</h3>
                   <ul className="mt-3 space-y-2 text-sm">
                     {solution.queries.map((query) => (
                       <li key={query}>“{query}”</li>
@@ -40,7 +36,7 @@ export default function SolutionsPage() {
                   </ul>
                 </div>
                 <div>
-                  <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-periwinkle">Operational outcomes</h3>
+                  <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-periwinkle">{t.solutions.outcomes}</h3>
                   <ul className="mt-3 space-y-2 text-sm text-muted">
                     {solution.outcomes.map((outcome) => (
                       <li key={outcome}>{outcome}</li>

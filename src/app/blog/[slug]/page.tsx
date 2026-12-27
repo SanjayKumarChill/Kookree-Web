@@ -3,36 +3,34 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CtaBanner } from "@/components/cta-banner";
 import { getPost, getPosts } from "@/lib/content";
+import { getLocale } from "@/lib/locale-server";
+import { localizedMetadata } from "@/lib/page-meta";
 import { sanitizeHtml } from "@/lib/sanitize";
+import { getMessages } from "@/messages";
 
 export const revalidate = 60;
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateStaticParams() {
-  const posts = await getPosts();
+  const posts = await getPosts("en");
   return posts.map((post) => ({ slug: post.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const post = await getPost(slug);
-  if (!post) return { title: "Blog" };
-  return {
-    title: post.seoTitle || post.title,
-    description: post.seoDescription || post.dek,
-    alternates: { canonical: `/blog/${post.slug}` },
-    openGraph: {
-      title: post.seoTitle || post.title,
-      description: post.seoDescription || post.dek,
-      type: "article",
-    },
-  };
+  const locale = await getLocale();
+  const t = getMessages(locale);
+  const post = await getPost(slug, locale);
+  if (!post) return { title: t.blog.metaTitle };
+  return localizedMetadata(`/blog/${post.slug}`, post.seoTitle || post.title, post.seoDescription || post.dek);
 }
 
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
-  const post = await getPost(slug);
+  const locale = await getLocale();
+  const t = getMessages(locale);
+  const post = await getPost(slug, locale);
   if (!post) notFound();
 
   return (
@@ -54,7 +52,7 @@ export default async function BlogPostPage({ params }: Props) {
             dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.bodyHtml) }}
           />
           <Link href="/blog" className="btn btn-outline mt-10">
-            Back to blog
+            {t.blog.back}
           </Link>
         </div>
       </article>

@@ -13,6 +13,7 @@ import {
   type TeamMember,
 } from "@/lib/content";
 import { organisations as fallbackOrganisations } from "@/lib/organisations";
+import { organisationZh } from "@/lib/zh-content";
 import { slugify } from "@/lib/sanitize";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import { hasSupabasePublicConfig } from "@/lib/supabase/env";
@@ -31,6 +32,11 @@ export type AdminOrganisation = {
   capabilities: string[];
   sortOrder: number;
   published: boolean;
+  nameZh: string;
+  shortNameZh: string;
+  sectorZh: string;
+  paragraphZh: string;
+  capabilitiesZh: string[];
 };
 
 export type Enquiry = {
@@ -75,6 +81,11 @@ function previewFallback(): PreviewState {
       capabilities: org.capabilities,
       sortOrder: index + 1,
       published: true,
+      nameZh: organisationZh[org.slug]?.name ?? "",
+      shortNameZh: organisationZh[org.slug]?.shortName ?? "",
+      sectorZh: organisationZh[org.slug]?.sector ?? "",
+      paragraphZh: organisationZh[org.slug]?.paragraph ?? "",
+      capabilitiesZh: organisationZh[org.slug]?.capabilities ?? [],
     })),
     stories: fallbackCaseStudies,
     jobs: fallbackJobs,
@@ -140,6 +151,12 @@ export async function listPosts(): Promise<BlogPost[]> {
     status: row.status === "published" ? "published" : "draft",
     publishedAt: row.published_at ?? "",
     readTime: "",
+    titleZh: row.title_zh ?? "",
+    dekZh: row.dek_zh ?? "",
+    bodyHtmlZh: row.body_html_zh ?? "",
+    categoryZh: row.category_zh ?? "",
+    seoTitleZh: row.seo_title_zh ?? "",
+    seoDescriptionZh: row.seo_description_zh ?? "",
   }));
 }
 
@@ -163,6 +180,12 @@ export async function savePost(post: BlogPost) {
     author: next.author,
     seo_title: next.seoTitle || next.title,
     seo_description: next.seoDescription || next.dek,
+    title_zh: next.titleZh,
+    dek_zh: next.dekZh,
+    body_html_zh: next.bodyHtmlZh,
+    category_zh: next.categoryZh,
+    seo_title_zh: next.seoTitleZh,
+    seo_description_zh: next.seoDescriptionZh,
     status: next.status,
     published_at: next.status === "published" ? next.publishedAt || new Date().toISOString() : null,
     updated_at: new Date().toISOString(),
@@ -206,6 +229,11 @@ export async function listOrganisations(): Promise<AdminOrganisation[]> {
     capabilities: row.capabilities ?? [],
     sortOrder: row.sort_order ?? 0,
     published: Boolean(row.published),
+    nameZh: row.name_zh ?? "",
+    shortNameZh: row.short_name_zh ?? "",
+    sectorZh: row.sector_zh ?? "",
+    paragraphZh: row.paragraph_zh ?? "",
+    capabilitiesZh: row.capabilities_zh ?? [],
   }));
 }
 
@@ -232,6 +260,11 @@ export async function saveOrganisation(item: AdminOrganisation) {
     paragraph: next.paragraph,
     website_url: next.websiteUrl,
     capabilities: next.capabilities,
+    name_zh: next.nameZh,
+    short_name_zh: next.shortNameZh,
+    sector_zh: next.sectorZh,
+    paragraph_zh: next.paragraphZh,
+    capabilities_zh: next.capabilitiesZh,
     sort_order: next.sortOrder,
     published: next.published,
     updated_at: new Date().toISOString(),
@@ -283,6 +316,10 @@ export async function listStories(): Promise<CaseStudy[]> {
     organisation: row.organisation ?? "",
     status: row.status === "published" ? "published" : "draft",
     sortOrder: row.sort_order ?? 0,
+    titleZh: row.title_zh ?? "",
+    summaryZh: row.summary_zh ?? "",
+    bodyHtmlZh: row.body_html_zh ?? "",
+    organisationZh: row.organisation_zh ?? "",
   }));
 }
 
@@ -303,6 +340,10 @@ export async function saveStory(item: CaseStudy) {
     body_html: next.bodyHtml,
     cover_url: next.coverUrl,
     organisation: next.organisation,
+    title_zh: next.titleZh,
+    summary_zh: next.summaryZh,
+    body_html_zh: next.bodyHtmlZh,
+    organisation_zh: next.organisationZh,
     status: next.status,
     sort_order: next.sortOrder,
     updated_at: new Date().toISOString(),
@@ -342,6 +383,11 @@ export async function listJobs(): Promise<JobOpening[]> {
     descriptionHtml: row.description_html ?? "",
     status: row.status === "published" ? "published" : "draft",
     sortOrder: row.sort_order ?? 0,
+    titleZh: row.title_zh ?? "",
+    departmentZh: row.department_zh ?? "",
+    locationZh: row.location_zh ?? "",
+    employmentTypeZh: row.employment_type_zh ?? "",
+    descriptionHtmlZh: row.description_html_zh ?? "",
   }));
 }
 
@@ -362,6 +408,11 @@ export async function saveJob(item: JobOpening) {
     location: next.location,
     employment_type: next.employmentType,
     description_html: next.descriptionHtml,
+    title_zh: next.titleZh,
+    department_zh: next.departmentZh,
+    location_zh: next.locationZh,
+    employment_type_zh: next.employmentTypeZh,
+    description_html_zh: next.descriptionHtmlZh,
     status: next.status,
     sort_order: next.sortOrder,
     updated_at: new Date().toISOString(),
@@ -398,6 +449,8 @@ export async function listTeam(): Promise<TeamMember[]> {
     bio: row.bio ?? "",
     photoUrl: row.photo_url ?? "",
     sortOrder: row.sort_order ?? 0,
+    roleZh: row.role_zh ?? "",
+    bioZh: row.bio_zh ?? "",
   }));
 }
 
@@ -413,6 +466,8 @@ export async function saveTeamMember(item: TeamMember) {
     name: item.name,
     role: item.role,
     bio: item.bio,
+    role_zh: item.roleZh,
+    bio_zh: item.bioZh,
     photo_url: item.photoUrl,
     sort_order: item.sortOrder,
     published: true,
@@ -494,6 +549,8 @@ export async function loadSettings(): Promise<SiteSettings> {
     bookingUrl: data.booking_url ?? "",
     notifyEmail: data.notify_email,
     metrics: Array.isArray(data.metrics) ? data.metrics : fallbackSettings.metrics,
+    addressZh: data.address_zh ?? "",
+    metricsZh: Array.isArray(data.metrics_zh) ? data.metrics_zh : fallbackSettings.metricsZh,
   };
 }
 
@@ -515,6 +572,8 @@ export async function saveSettings(settings: SiteSettings) {
       booking_url: settings.bookingUrl,
       notify_email: settings.notifyEmail,
       metrics: settings.metrics,
+      address_zh: settings.addressZh,
+      metrics_zh: settings.metricsZh,
       updated_at: new Date().toISOString(),
     });
   if (error) throw error;
@@ -536,5 +595,11 @@ export function blankPost(): BlogPost {
     status: "draft",
     publishedAt: "",
     readTime: "",
+    titleZh: "",
+    dekZh: "",
+    bodyHtmlZh: "",
+    categoryZh: "",
+    seoTitleZh: "",
+    seoDescriptionZh: "",
   };
 }

@@ -35,6 +35,8 @@ In the Supabase SQL editor:
 
 1. Paste and run `supabase/migrations/202612260001_init.sql`.
 2. Paste and run `supabase/seed.sql`.
+3. Paste and run `supabase/migrations/202612270001_zh_fields.sql`.
+4. Paste and run `supabase/seed-zh.sql`.
 
 The seed loads the current organisations, logos, team, blog posts, public stories, jobs, and contact details:
 

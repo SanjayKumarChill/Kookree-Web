@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useI18n } from "@/components/locale-provider";
 import { organisations as fallbackOrganisations, type Organisation } from "@/lib/organisations";
 
 export function LogoWall({ organisations = fallbackOrganisations }: { organisations?: Organisation[] }) {
+  const { t } = useI18n();
   const loop = [...organisations, ...organisations];
 
   return (
@@ -51,7 +53,7 @@ export function LogoWall({ organisations = fallbackOrganisations }: { organisati
 
       <div className="mt-8 flex justify-center">
         <Link href="/organisations" className="btn btn-dark">
-          Explore the Organisations We Work With →
+          {t.logos.explore}
         </Link>
       </div>
     </div>

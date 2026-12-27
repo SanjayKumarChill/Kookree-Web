@@ -1,3 +1,6 @@
+import type { Locale } from "@/lib/locale";
+import { solutionsZh } from "@/lib/solutions-zh";
+
 export const solutions = [
   {
     id: "security",
@@ -105,3 +108,7 @@ export const solutions = [
     ],
   },
 ] as const;
+
+export function getSolutions(locale: Locale) {
+  return locale === "zh" ? solutionsZh : solutions;
+}

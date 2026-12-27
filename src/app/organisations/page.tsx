@@ -1,26 +1,24 @@
-import type { Metadata } from "next";
 import { OrganisationsShowcase } from "@/components/organisations-showcase";
 import { PageHero } from "@/components/page-hero";
 import { getOrganisations } from "@/lib/content";
+import { getLocale } from "@/lib/locale-server";
+import { localizedMetadata } from "@/lib/page-meta";
+import { getMessages } from "@/messages";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: "Organisations We Work With",
-  description:
-    "Organisations publicly listed on kookree.ai as trusting and using Kookree, with the video-intelligence context relevant to each sector.",
-  alternates: { canonical: "/organisations" },
-};
+export async function generateMetadata() {
+  const t = getMessages(await getLocale());
+  return localizedMetadata("/organisations", t.organisations.metaTitle, t.organisations.metaDescription);
+}
 
 export default async function OrganisationsPage() {
-  const organisations = await getOrganisations();
+  const locale = await getLocale();
+  const t = getMessages(locale);
+  const organisations = await getOrganisations(locale);
   return (
     <>
-      <PageHero
-        eyebrow="Organisations"
-        title="The organisations publicly listed with Kookree."
-        lede="Each chapter uses the organisation’s real logo and stays within public facts: Lianhe Zaobao’s report of ST Engineering and StarHub adoption, and the trusted-and-used listing on kookree.ai for the rest."
-      />
+      <PageHero eyebrow={t.organisations.eyebrow} title={t.organisations.title} lede={t.organisations.lede} />
       <OrganisationsShowcase organisations={organisations} />
     </>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { LanguageTabs } from "@/components/admin/language-tabs";
 import { NoticeBanner } from "@/components/admin/notice";
 import { useUnsavedWarning } from "@/components/admin/use-unsaved";
 import { loadSettings, saveSettings } from "@/lib/admin-data";
@@ -10,6 +11,7 @@ export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<SiteSettings | null>(null);
   const [saved, setSaved] = useState("");
   const [notice, setNotice] = useState<{ tone: "success" | "error"; text: string } | null>(null);
+  const [lang, setLang] = useState<"en" | "zh">("en");
   useUnsavedWarning(Boolean(settings) && JSON.stringify(settings) !== saved);
 
   useEffect(() => {
@@ -33,29 +35,44 @@ export default function AdminSettingsPage() {
       <section className="space-y-4 rounded-[28px] bg-white p-5">
         <Field label="Contact email" hint="Shown on the website and used for visitor replies." value={settings.contactEmail} onChange={(contactEmail) => setSettings({ ...settings, contactEmail })} />
         <Field label="Phone" hint="Include the country code, for example +65 8833 3210." value={settings.phone} onChange={(phone) => setSettings({ ...settings, phone })} />
-        <Field label="Address" hint="Office address shown on the contact page and footer." value={settings.address} onChange={(address) => setSettings({ ...settings, address })} />
+        <LanguageTabs value={lang} onChange={setLang} />
+        {lang === "en" ? (
+          <Field label="Address" hint="Office address shown on the contact page and footer." value={settings.address} onChange={(address) => setSettings({ ...settings, address })} />
+        ) : (
+          <Field label="Chinese address" hint="Optional. Shown on the Chinese contact page and footer." value={settings.addressZh ?? ""} onChange={(addressZh) => setSettings({ ...settings, addressZh })} />
+        )}
         <Field label="LinkedIn link" hint="Full web address of the company LinkedIn page." value={settings.linkedinUrl} onChange={(linkedinUrl) => setSettings({ ...settings, linkedinUrl })} />
         <Field label="Booking link" hint="Optional. Paste a Calendly or similar booking page. Leave blank to use the demo form only." value={settings.bookingUrl} onChange={(bookingUrl) => setSettings({ ...settings, bookingUrl })} />
         <Field label="Notification email" hint="New website enquiries are emailed to this address when email sending is connected." value={settings.notifyEmail} onChange={(notifyEmail) => setSettings({ ...settings, notifyEmail })} />
         <div className="space-y-4">
           <h2 className="font-display text-2xl font-semibold">Homepage figures</h2>
-          {settings.metrics.map((metric, index) => (
+          {(lang === "zh" ? settings.metricsZh ?? settings.metrics : settings.metrics).map((metric, index) => (
             <div key={index} className="rounded-[20px] bg-paper p-4">
               <Field
                 label={`Figure ${index + 1}`}
                 hint="The large number, for example 10×."
                 value={metric.value}
                 onChange={(value) => {
+                  if (lang === "zh") {
+                    const metricsZh = settings.metricsZh.map((item, itemIndex) => (itemIndex === index ? { ...item, value } : item));
+                    setSettings({ ...settings, metricsZh });
+                    return;
+                  }
                   const metrics = settings.metrics.map((item, itemIndex) => (itemIndex === index ? { ...item, value } : item));
                   setSettings({ ...settings, metrics });
                 }}
               />
               <div className="mt-3">
                 <Field
-                  label="Label"
+                  label={lang === "zh" ? "Chinese label" : "Label"}
                   hint="What the figure means."
                   value={metric.label}
                   onChange={(label) => {
+                    if (lang === "zh") {
+                      const metricsZh = settings.metricsZh.map((item, itemIndex) => (itemIndex === index ? { ...item, label } : item));
+                      setSettings({ ...settings, metricsZh });
+                      return;
+                    }
                     const metrics = settings.metrics.map((item, itemIndex) => (itemIndex === index ? { ...item, label } : item));
                     setSettings({ ...settings, metrics });
                   }}
@@ -63,10 +80,15 @@ export default function AdminSettingsPage() {
               </div>
               <div className="mt-3">
                 <Field
-                  label="Source note"
+                  label={lang === "zh" ? "Chinese source note" : "Source note"}
                   hint="A short explanation visitors can read under the figure."
                   value={metric.note}
                   onChange={(note) => {
+                    if (lang === "zh") {
+                      const metricsZh = settings.metricsZh.map((item, itemIndex) => (itemIndex === index ? { ...item, note } : item));
+                      setSettings({ ...settings, metricsZh });
+                      return;
+                    }
                     const metrics = settings.metrics.map((item, itemIndex) => (itemIndex === index ? { ...item, note } : item));
                     setSettings({ ...settings, metrics });
                   }}

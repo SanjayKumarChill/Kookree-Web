@@ -1,29 +1,27 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { CtaBanner } from "@/components/cta-banner";
 import { LogoWall } from "@/components/logo-wall";
 import { PageHero } from "@/components/page-hero";
 import { getCaseStudies, getOrganisations } from "@/lib/content";
+import { getLocale } from "@/lib/locale-server";
+import { localizedMetadata } from "@/lib/page-meta";
+import { getMessages } from "@/messages";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: "Case Studies and Impact",
-  description:
-    "Public Kookree milestones: IMDA Open Innovation Platform wins, SENSECARE, aircraft-engine inspection, and organisations listed as trusting and using Kookree.",
-  alternates: { canonical: "/customers" },
-};
+export async function generateMetadata() {
+  const t = getMessages(await getLocale());
+  return localizedMetadata("/customers", t.customers.metaTitle, t.customers.metaDescription);
+}
 
 export default async function CustomersPage() {
-  const [stories, organisations] = await Promise.all([getCaseStudies(), getOrganisations()]);
+  const locale = await getLocale();
+  const t = getMessages(locale);
+  const [stories, organisations] = await Promise.all([getCaseStudies(locale), getOrganisations(locale)]);
 
   return (
     <>
-      <PageHero
-        eyebrow="Customers and impact"
-        title="Public milestones, stated plainly."
-        lede="This page uses only publicly reported work. It does not invent customer quotations, unpublished metrics, or certifications."
-      />
+      <PageHero eyebrow={t.customers.eyebrow} title={t.customers.title} lede={t.customers.lede} />
       <section className="bg-paper py-16">
         <div className="container-site grid gap-4 md:grid-cols-2">
           {stories.map((item) => (
@@ -38,25 +36,21 @@ export default async function CustomersPage() {
           ))}
         </div>
         <div className="container-site mt-12">
-          <h2 className="font-display text-2xl font-semibold">Trusted and used by</h2>
+          <h2 className="font-display text-2xl font-semibold">{t.customers.trusted}</h2>
           <p className="mt-2 text-sm text-muted">
-            Organisations publicly listed on kookree.ai.{" "}
+            {t.customers.trustedBody}{" "}
             <Link href="/organisations" className="font-medium text-periwinkle">
-              Open the organisation chapters
+              {t.customers.chapters}
             </Link>
-            .
           </p>
           <div className="mt-6">
             <LogoWall organisations={organisations} />
           </div>
           <div className="mt-8 rounded-[24px] bg-ink p-6 text-white">
-            <h2 className="font-display text-2xl font-semibold">Request private references</h2>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-white/70">
-              Enterprise and government buyers can request fuller references under NDA. Kookree will share what the
-              relevant customer has authorised.
-            </p>
+            <h2 className="font-display text-2xl font-semibold">{t.customers.references}</h2>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-white/70">{t.customers.referencesBody}</p>
             <Link href="/contact" className="btn btn-primary mt-5">
-              Request references
+              {t.customers.referencesCta}
             </Link>
           </div>
         </div>

@@ -1,17 +1,25 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { CameraScene } from "@/components/camera-scene";
-import { incidentSummary, presetQueries, searchClips } from "@/lib/demo";
+import { useI18n } from "@/components/locale-provider";
+import { incidentSummary, searchClips } from "@/lib/demo";
 
 export function SearchPlayground() {
-  const [query, setQuery] = useState<string>(presetQueries[0]);
-  const [submitted, setSubmitted] = useState<string>(presetQueries[0]);
+  const { locale, t } = useI18n();
+  const presets = t.playground.presets;
+  const [query, setQuery] = useState<string>(presets[0]);
+  const [submitted, setSubmitted] = useState<string>(presets[0]);
   const [scanning, setScanning] = useState(false);
 
-  const results = useMemo(() => searchClips(submitted), [submitted]);
-  const summary = useMemo(() => incidentSummary(submitted, results), [submitted, results]);
+  useEffect(() => {
+    setQuery(presets[0]);
+    setSubmitted(presets[0]);
+  }, [presets]);
+
+  const results = useMemo(() => searchClips(submitted, locale), [submitted, locale]);
+  const summary = useMemo(() => incidentSummary(submitted, results, locale), [submitted, results, locale]);
 
   function runSearch(next: string) {
     const value = next.trim();
@@ -32,30 +40,28 @@ export function SearchPlayground() {
   return (
     <div className="card-dark overflow-hidden rounded-[28px]">
       <div className="border-b border-white/10 px-5 py-4 sm:px-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-bird">Interactive playground</p>
-        <h3 className="mt-2 font-display text-2xl font-semibold tracking-[-0.03em] text-white">
-          Search footage the way you would describe it
-        </h3>
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-bird">{t.playground.eyebrow}</p>
+        <h3 className="mt-2 font-display text-2xl font-semibold tracking-[-0.03em] text-white">{t.playground.title}</h3>
       </div>
       <div className="grid gap-6 p-5 lg:grid-cols-[0.9fr_1.1fr] lg:p-6">
         <div>
           <form onSubmit={onSubmit} className="flex gap-2">
             <label className="sr-only" htmlFor="demo-query">
-              Search query
+              {t.playground.queryLabel}
             </label>
             <input
               id="demo-query"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               className="min-h-12 flex-1 rounded-full border border-white/10 bg-white/5 px-4 text-sm text-white outline-none placeholder:text-white/35"
-              placeholder="Describe the moment you need"
+              placeholder={t.playground.placeholder}
             />
-            <button type="submit" className="btn btn-primary px-4" aria-label="Run search">
+            <button type="submit" className="btn btn-primary px-4" aria-label={t.playground.run}>
               <Search size={16} />
             </button>
           </form>
           <div className="mt-4 flex flex-wrap gap-2">
-            {presetQueries.map((preset) => (
+            {presets.map((preset) => (
               <button
                 key={preset}
                 type="button"
@@ -71,13 +77,13 @@ export function SearchPlayground() {
             ))}
           </div>
           <div className="mt-5 rounded-2xl border border-white/10 bg-black/20 p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/45">AI incident summary</p>
-            <p className="mt-2 text-sm leading-6 text-white/75">{scanning ? "Sensemaker is scanning indexed clips…" : summary}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/45">{t.playground.summary}</p>
+            <p className="mt-2 text-sm leading-6 text-white/75">{scanning ? t.playground.scanningSummary : summary}</p>
           </div>
           <div className="mt-4">
             <div className="mb-2 flex items-center justify-between text-[11px] text-white/45">
-              <span>Timeline</span>
-              <span>{scanning ? "Scanning" : "Matches marked"}</span>
+              <span>{t.playground.timeline}</span>
+              <span>{scanning ? t.playground.scanning : t.playground.marked}</span>
             </div>
             <div className="relative h-2 rounded-full bg-white/10">
               <div
@@ -110,9 +116,9 @@ export function SearchPlayground() {
             </article>
           ))}
           {!scanning && results.length === 0 ? (
-            <p className="text-sm text-white/55 sm:col-span-2">No matches. Try one of the preset prompts.</p>
+            <p className="text-sm text-white/55 sm:col-span-2">{t.playground.empty}</p>
           ) : null}
-          {scanning ? <p className="text-sm text-white/55 sm:col-span-2">Filtering camera cards…</p> : null}
+          {scanning ? <p className="text-sm text-white/55 sm:col-span-2">{t.playground.filtering}</p> : null}
         </div>
       </div>
     </div>

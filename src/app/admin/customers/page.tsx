@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ConfirmDelete } from "@/components/admin/confirm-delete";
 import { ImageDrop } from "@/components/admin/image-drop";
+import { LanguageTabs } from "@/components/admin/language-tabs";
 import { NoticeBanner } from "@/components/admin/notice";
 import { useUnsavedWarning } from "@/components/admin/use-unsaved";
 import {
@@ -23,6 +24,7 @@ export default function AdminCustomersPage() {
   const [notice, setNotice] = useState<{ tone: "success" | "error"; text: string } | null>(null);
   const [pending, setPending] = useState<AdminOrganisation | null>(null);
   const [dragId, setDragId] = useState<string | null>(null);
+  const [lang, setLang] = useState<"en" | "zh">("en");
   const dirty = Boolean(editing) && JSON.stringify(editing) !== saved;
   useUnsavedWarning(dirty);
 
@@ -92,6 +94,11 @@ export default function AdminCustomersPage() {
               capabilities: [],
               sortOrder: items.length + 1,
               published: true,
+              nameZh: "",
+              shortNameZh: "",
+              sectorZh: "",
+              paragraphZh: "",
+              capabilitiesZh: [],
             };
             setEditing(next);
             setSaved(JSON.stringify(next));
@@ -105,6 +112,10 @@ export default function AdminCustomersPage() {
       {editing ? (
         <section className="grid gap-5 rounded-[28px] bg-white p-5 xl:grid-cols-2">
           <div className="space-y-4">
+            <LanguageTabs value={lang} onChange={setLang} />
+            <p className="text-sm text-muted">Chinese is optional. Empty Chinese fields fall back to English on the website.</p>
+            {lang === "en" ? (
+              <>
             <Field label="Organisation name" hint="The full public name." value={editing.name} onChange={(name) => setEditing({ ...editing, name, shortName: editing.shortName || name })} />
             <Field label="Short name" hint="Used in the chapter menu, for example RSN." value={editing.shortName} onChange={(shortName) => setEditing({ ...editing, shortName })} />
             <Field label="Sector" hint="For example Aviation, or Defence and maritime." value={editing.sector} onChange={(sector) => setEditing({ ...editing, sector })} />
@@ -119,6 +130,30 @@ export default function AdminCustomersPage() {
                 className="mt-2 w-full rounded-2xl border border-black/10 px-3 py-3 text-sm font-normal"
               />
             </label>
+              </>
+            ) : (
+              <>
+            <Field label="Chinese organisation name" hint="Optional. For example 星和 StarHub." value={editing.nameZh} onChange={(nameZh) => setEditing({ ...editing, nameZh })} />
+            <Field label="Chinese short name" hint="Optional. Used in the Chinese chapter menu." value={editing.shortNameZh} onChange={(shortNameZh) => setEditing({ ...editing, shortNameZh })} />
+            <Field label="Chinese sector" hint="Optional. For example 航空." value={editing.sectorZh} onChange={(sectorZh) => setEditing({ ...editing, sectorZh })} />
+            <label className="block text-sm font-semibold">
+              Chinese description
+              <span className="mt-1 block text-sm font-normal text-muted">Optional paragraph shown when a visitor chooses 中文.</span>
+              <textarea
+                value={editing.paragraphZh}
+                onChange={(event) => setEditing({ ...editing, paragraphZh: event.target.value })}
+                rows={6}
+                className="mt-2 w-full rounded-2xl border border-black/10 px-3 py-3 text-sm font-normal"
+              />
+            </label>
+            <Field
+              label="Chinese capabilities"
+              hint="Optional. Separate items with commas."
+              value={editing.capabilitiesZh.join(", ")}
+              onChange={(value) => setEditing({ ...editing, capabilitiesZh: value.split(",").map((item) => item.trim()).filter(Boolean) })}
+            />
+              </>
+            )}
             <ImageDrop label="Logo" hint="Drop the organisation logo here." value={editing.logoUrl} preview={isPreviewMode()} onChange={(logoUrl) => setEditing({ ...editing, logoUrl })} />
             <label className="flex items-center gap-2 text-sm font-semibold">
               <input type="checkbox" checked={editing.published} onChange={(event) => setEditing({ ...editing, published: event.target.checked })} />
@@ -144,9 +179,9 @@ export default function AdminCustomersPage() {
               // eslint-disable-next-line @next/next/no-img-element
               <img src={editing.logoUrl} alt="" className="mt-4 max-h-16 w-auto object-contain" />
             ) : null}
-            <h2 className="mt-4 font-display text-2xl font-semibold">{editing.name || "Organisation name"}</h2>
-            <p className="mt-2 text-sm text-muted">{editing.sector}</p>
-            <p className="mt-3 text-sm leading-6">{editing.paragraph || "The description will appear here."}</p>
+            <h2 className="mt-4 font-display text-2xl font-semibold">{(lang === "zh" ? editing.nameZh : editing.name) || "Organisation name"}</h2>
+            <p className="mt-2 text-sm text-muted">{lang === "zh" ? editing.sectorZh || editing.sector : editing.sector}</p>
+            <p className="mt-3 text-sm leading-6">{(lang === "zh" ? editing.paragraphZh : editing.paragraph) || "The description will appear here."}</p>
           </aside>
         </section>
       ) : null}

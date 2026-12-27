@@ -2,19 +2,29 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 
 import { Menu, X } from "lucide-react";
-import { LanguageToggle, useLocale } from "@/components/language-toggle";
+import { LanguageToggle } from "@/components/language-toggle";
+import { useI18n } from "@/components/locale-provider";
 import { Logo } from "@/components/logo";
-import { copy } from "@/lib/i18n";
 import { nav } from "@/lib/site";
+
+const navKeys = {
+  "/platform": "platform",
+  "/solutions": "solutions",
+  "/technology": "technology",
+  "/security": "security",
+  "/customers": "customers",
+  "/organisations": "organisations",
+  "/blog": "blog",
+  "/company": "company",
+} as const;
 
 export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const { locale } = useLocale();
-  const labels = copy[locale];
+  const { t } = useI18n();
 
   useEffect(() => {
     setOpen(false);
@@ -24,9 +34,10 @@ export function SiteHeader() {
     <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#0b0d11]/94 backdrop-blur-xl">
       <div className="container-site flex h-[72px] items-center justify-between gap-4">
         <Logo tone="dark" />
-        <nav className="hidden items-center gap-5 lg:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-5 lg:flex" aria-label={t.nav.platform}>
           {nav.map((item) => {
             const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+            const key = navKeys[item.href as keyof typeof navKeys];
             return (
               <Link
                 key={item.href}
@@ -35,22 +46,24 @@ export function SiteHeader() {
                   active ? "text-white" : "text-white/70 hover:text-white"
                 }`}
               >
-                {labels.nav[item.href as keyof typeof labels.nav] ?? item.label}
+                {t.nav[key]}
               </Link>
             );
           })}
         </nav>
         <div className="flex items-center gap-2">
-          <LanguageToggle />
+          <Suspense fallback={<span className="inline-flex min-h-11 items-center px-3 text-sm font-semibold text-white">{t.language.switchTo}</span>}>
+            <LanguageToggle />
+          </Suspense>
           <Link href="/contact" className="btn btn-primary hidden sm:inline-flex">
-            {labels.bookDemo}
+            {t.nav.bookDemo}
           </Link>
           <button
             type="button"
             className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-white lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
-            aria-label={open ? "Close menu" : "Open menu"}
+            aria-label={open ? t.nav.closeMenu : t.nav.openMenu}
             onClick={() => setOpen((value) => !value)}
           >
             {open ? <X size={18} /> : <Menu size={18} />}
@@ -59,14 +72,17 @@ export function SiteHeader() {
       </div>
       {open ? (
         <div id="mobile-nav" className="border-t border-white/10 bg-[#0b0d11] lg:hidden">
-          <nav className="container-site flex flex-col gap-1 py-4" aria-label="Mobile">
-            {nav.map((item) => (
-              <Link key={item.href} href={item.href} className="rounded-xl px-3 py-3 text-white/85">
-                {labels.nav[item.href as keyof typeof labels.nav] ?? item.label}
-              </Link>
-            ))}
+          <nav className="container-site flex flex-col gap-1 py-4" aria-label={t.nav.openMenu}>
+            {nav.map((item) => {
+              const key = navKeys[item.href as keyof typeof navKeys];
+              return (
+                <Link key={item.href} href={item.href} className="rounded-xl px-3 py-3 text-white/85">
+                  {t.nav[key]}
+                </Link>
+              );
+            })}
             <Link href="/contact" className="rounded-xl px-3 py-3 text-white/85">
-              Contact
+              {t.nav.contact}
             </Link>
           </nav>
         </div>

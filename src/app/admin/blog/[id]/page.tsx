@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { ImageDrop } from "@/components/admin/image-drop";
+import { LanguageTabs } from "@/components/admin/language-tabs";
 import { NoticeBanner } from "@/components/admin/notice";
 import { useUnsavedWarning } from "@/components/admin/use-unsaved";
 import { VisualEditor } from "@/components/admin/visual-editor";
@@ -17,6 +18,7 @@ export default function AdminBlogEditorPage() {
   const [post, setPost] = useState<BlogPost | null>(null);
   const [saved, setSaved] = useState("");
   const [notice, setNotice] = useState<{ tone: "success" | "error"; text: string } | null>(null);
+  const [lang, setLang] = useState<"en" | "zh">("en");
   const dirty = useMemo(() => Boolean(post) && JSON.stringify(post) !== saved, [post, saved]);
   useUnsavedWarning(dirty);
 
@@ -95,14 +97,27 @@ export default function AdminBlogEditorPage() {
       </div>
       <NoticeBanner notice={notice} />
       <p className="text-sm text-muted">{dirty ? "Unsaved changes. The page will also save automatically after a short pause." : "All changes saved."}</p>
+      <LanguageTabs value={lang} onChange={setLang} />
+      <p className="text-sm text-muted">Chinese is optional. If a Chinese field is empty, the website shows the English text.</p>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(280px,0.8fr)]">
         <div className="space-y-4 rounded-[28px] bg-white p-5">
+          {lang === "en" ? (
+            <>
           <Field label="Title" hint="This is the headline visitors will see." value={post.title} onChange={(title) => setPost({ ...post, title })} />
           <Field label="Short summary" hint="One or two sentences shown on the blog list." value={post.dek} onChange={(dek) => setPost({ ...post, dek })} />
           <Field label="Category" hint="For example: Technology, Security, or Trust." value={post.category} onChange={(category) => setPost({ ...post, category })} />
           <Field label="Author" hint="Usually Kookree, or the name of the writer." value={post.author} onChange={(author) => setPost({ ...post, author })} />
           <VisualEditor value={post.bodyHtml} onChange={(bodyHtml) => setPost({ ...post, bodyHtml })} />
+            </>
+          ) : (
+            <>
+          <Field label="Chinese title" hint="Optional. Shown when a visitor chooses 中文." value={post.titleZh} onChange={(titleZh) => setPost({ ...post, titleZh })} />
+          <Field label="Chinese short summary" hint="Optional. Shown on the Chinese blog list." value={post.dekZh} onChange={(dekZh) => setPost({ ...post, dekZh })} />
+          <Field label="Chinese category" hint="Optional. For example 技术 or 安全." value={post.categoryZh} onChange={(categoryZh) => setPost({ ...post, categoryZh })} />
+          <VisualEditor value={post.bodyHtmlZh || "<p></p>"} onChange={(bodyHtmlZh) => setPost({ ...post, bodyHtmlZh })} />
+            </>
+          )}
           <ImageDrop
             label="Cover image"
             hint="Optional. Drop a wide image that represents the article."
@@ -110,6 +125,8 @@ export default function AdminBlogEditorPage() {
             preview={isPreviewMode()}
             onChange={(coverUrl) => setPost({ ...post, coverUrl })}
           />
+          {lang === "en" ? (
+            <>
           <Field label="Search title" hint="Optional. Leave blank to use the article title." value={post.seoTitle} onChange={(seoTitle) => setPost({ ...post, seoTitle })} />
           <Field
             label="Search description"
@@ -117,6 +134,13 @@ export default function AdminBlogEditorPage() {
             value={post.seoDescription}
             onChange={(seoDescription) => setPost({ ...post, seoDescription })}
           />
+            </>
+          ) : (
+            <>
+          <Field label="Chinese search title" hint="Optional. Used for Chinese search and link previews." value={post.seoTitleZh} onChange={(seoTitleZh) => setPost({ ...post, seoTitleZh })} />
+          <Field label="Chinese search description" hint="Optional. A short Chinese sentence for search results." value={post.seoDescriptionZh} onChange={(seoDescriptionZh) => setPost({ ...post, seoDescriptionZh })} />
+            </>
+          )}
           <label className="block text-sm font-semibold">
             Visibility
             <select
@@ -136,10 +160,10 @@ export default function AdminBlogEditorPage() {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={post.coverUrl} alt="" className="mt-4 max-h-40 w-full rounded-2xl object-cover" />
           ) : null}
-          <p className="mt-4 text-xs font-semibold uppercase tracking-[0.14em] text-white/55">{post.category}</p>
-          <h2 className="mt-2 font-display text-2xl font-semibold">{post.title || "Untitled post"}</h2>
-          <p className="mt-3 text-sm leading-6 text-white/70">{post.dek || "The short summary will appear here."}</p>
-          <div className="prose-kookree mt-4 text-sm leading-6 text-white/80" dangerouslySetInnerHTML={{ __html: post.bodyHtml }} />
+          <p className="mt-4 text-xs font-semibold uppercase tracking-[0.14em] text-white/55">{lang === "zh" ? post.categoryZh || post.category : post.category}</p>
+          <h2 className="mt-2 font-display text-2xl font-semibold">{(lang === "zh" ? post.titleZh : post.title) || "Untitled post"}</h2>
+          <p className="mt-3 text-sm leading-6 text-white/70">{(lang === "zh" ? post.dekZh : post.dek) || "The short summary will appear here."}</p>
+          <div className="prose-kookree mt-4 text-sm leading-6 text-white/80" dangerouslySetInnerHTML={{ __html: lang === "zh" ? post.bodyHtmlZh || post.bodyHtml : post.bodyHtml }} />
         </aside>
       </div>
     </div>

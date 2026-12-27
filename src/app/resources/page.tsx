@@ -1,36 +1,36 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { CtaBanner } from "@/components/cta-banner";
 import { PageHero } from "@/components/page-hero";
-import { articles } from "@/lib/articles";
+import { getPosts } from "@/lib/content";
+import { getLocale } from "@/lib/locale-server";
+import { localizedMetadata } from "@/lib/page-meta";
+import { getMessages } from "@/messages";
 
-export const metadata: Metadata = {
-  title: "Resources and Insights",
-  description:
-    "Briefings on vision-language models, on-premise versus cloud video AI, preset CCTV analytics, and privacy-by-design video intelligence.",
-};
+export async function generateMetadata() {
+  const t = getMessages(await getLocale());
+  return localizedMetadata("/resources", t.resources.metaTitle, t.resources.metaDescription);
+}
 
-export default function ResourcesPage() {
+export default async function ResourcesPage() {
+  const locale = await getLocale();
+  const t = getMessages(locale);
+  const posts = await getPosts(locale);
   return (
     <>
-      <PageHero
-        eyebrow="Resources"
-        title="Briefings for teams evaluating video intelligence."
-        lede="Practical notes on VLMs, deployment choices, and the limits of preset-only CCTV analytics."
-      />
+      <PageHero eyebrow={t.resources.eyebrow} title={t.blog.title} lede={t.blog.lede} />
       <section className="bg-paper py-16">
         <div className="container-site grid gap-4 md:grid-cols-2">
-          {articles.map((article) => (
+          {posts.map((article) => (
             <article key={article.slug} className="card-light rounded-[24px] p-6">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-periwinkle">{article.category}</p>
               <h2 className="mt-3 font-display text-2xl font-semibold tracking-[-0.03em]">
-                <Link href={`/resources/${article.slug}`} className="hover:text-periwinkle">
+                <Link href={`/blog/${article.slug}`} className="hover:text-periwinkle">
                   {article.title}
                 </Link>
               </h2>
               <p className="mt-3 text-sm leading-6 text-muted">{article.dek}</p>
               <p className="mt-4 text-xs text-muted">
-                {article.date} · {article.readTime}
+                {article.publishedAt} · {article.readTime}
               </p>
             </article>
           ))}

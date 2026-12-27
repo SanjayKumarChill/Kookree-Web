@@ -1,37 +1,36 @@
-import type { Metadata } from "next";
 import { ContactForm } from "@/components/contact-form";
 import { DemoForm } from "@/components/demo-form";
 import { PageHero } from "@/components/page-hero";
-import { getSettings } from "@/lib/content";
+import { getSettingsForLocale } from "@/lib/content";
+import { getLocale } from "@/lib/locale-server";
+import { localizedMetadata } from "@/lib/page-meta";
 import { company } from "@/lib/site";
+import { getMessages } from "@/messages";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: "Book a Demo",
-  description: "Request a Sensemaker demo with Kookree in Singapore. Share your camera estate, deployment preference, and preferred call time.",
-  alternates: { canonical: "/contact" },
-};
+export async function generateMetadata() {
+  const t = getMessages(await getLocale());
+  return localizedMetadata("/contact", t.contact.metaTitle, t.contact.metaDescription);
+}
 
 export default async function ContactPage() {
-  const settings = await getSettings();
+  const locale = await getLocale();
+  const t = getMessages(locale);
+  const settings = await getSettingsForLocale(locale);
 
   return (
     <>
-      <PageHero
-        eyebrow="Contact"
-        title="Book a Sensemaker working session."
-        lede="Tell us about the cameras, the deployment boundary, and the first question your team needs answered."
-      />
+      <PageHero eyebrow={t.contact.eyebrow} title={t.contact.title} lede={t.contact.lede} />
       <section className="bg-paper py-16">
         <div className="container-site grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
           <div className="space-y-6">
             {settings.bookingUrl ? (
               <div className="card-light rounded-[28px] p-6">
-                <h2 className="font-display text-2xl font-semibold">Choose a time</h2>
-                <p className="mt-2 text-sm leading-6 text-muted">Prefer to book directly? Open the scheduling page.</p>
+                <h2 className="font-display text-2xl font-semibold">{t.contact.bookingTitle}</h2>
+                <p className="mt-2 text-sm leading-6 text-muted">{t.contact.bookingBody}</p>
                 <a href={settings.bookingUrl} className="btn btn-primary mt-4" target="_blank" rel="noreferrer">
-                  Open booking page
+                  {t.contact.bookingCta}
                 </a>
               </div>
             ) : null}
@@ -39,7 +38,7 @@ export default async function ContactPage() {
             <ContactForm contactEmail={settings.contactEmail} />
           </div>
           <aside className="rounded-[28px] bg-ink p-6 text-white">
-            <h2 className="font-display text-2xl font-semibold">Singapore office</h2>
+            <h2 className="font-display text-2xl font-semibold">{t.contact.office}</h2>
             <p className="mt-4 text-sm leading-7 text-white/75">
               {company.name}
               <br />
@@ -55,7 +54,7 @@ export default async function ContactPage() {
               </a>
             </p>
             <a href={settings.linkedinUrl} className="mt-4 inline-flex text-sm font-semibold text-bird" target="_blank" rel="noreferrer">
-              LinkedIn
+              {t.contact.linkedin}
             </a>
           </aside>
         </div>

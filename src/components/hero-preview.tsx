@@ -2,46 +2,49 @@
 
 import { useEffect, useState } from "react";
 import { CameraScene } from "@/components/camera-scene";
+import { useI18n } from "@/components/locale-provider";
 import { searchClips } from "@/lib/demo";
 
-const QUERY = "Person with backpack in restricted zone";
-
 export function HeroPreview() {
+  const { locale, t } = useI18n();
+  const query = t.preview.query;
   const [typed, setTyped] = useState("");
   const [ready, setReady] = useState(false);
-  const results = searchClips(QUERY);
+  const results = searchClips(query, locale);
 
   useEffect(() => {
     let index = 0;
+    setTyped("");
+    setReady(false);
     const timer = window.setInterval(() => {
       index += 1;
-      setTyped(QUERY.slice(0, index));
-      if (index >= QUERY.length) {
+      setTyped(query.slice(0, index));
+      if (index >= query.length) {
         window.clearInterval(timer);
         window.setTimeout(() => setReady(true), 280);
       }
     }, 42);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [query]);
 
   return (
     <div className="card-dark overflow-hidden rounded-[28px]">
       <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
         <div className="flex items-center gap-2 text-xs text-white/70">
           <span className="live-dot" />
-          Sensemaker live preview
+          {t.preview.live}
         </div>
-        <div className="font-mono text-[11px] text-white/45">SITE-SG-01 · 4 cameras</div>
+        <div className="font-mono text-[11px] text-white/45">{t.preview.site}</div>
       </div>
       <div className="grid gap-4 p-4 lg:grid-cols-[1.15fr_0.85fr]">
         <div className="grid grid-cols-2 gap-2">
-          <CameraScene scene="gate" highlight label="CAM-11 GATE" />
-          <CameraScene scene="entrance" label="CAM-04 ENTRY" />
-          <CameraScene scene="warehouse" label="CAM-07 LANE" />
-          <CameraScene scene="counter" label="CAM-02 DESK" />
+          <CameraScene scene="gate" highlight label={t.preview.cameras.gate} />
+          <CameraScene scene="entrance" label={t.preview.cameras.entry} />
+          <CameraScene scene="warehouse" label={t.preview.cameras.lane} />
+          <CameraScene scene="counter" label={t.preview.cameras.desk} />
         </div>
         <div className="rounded-2xl border border-white/10 bg-black/25 p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/45">Natural-language search</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/45">{t.preview.search}</p>
           <div className="mt-3 rounded-xl border border-white/10 bg-white/5 px-3 py-3 font-mono text-sm text-white">
             {typed}
             <span className="ml-0.5 inline-block h-4 w-px animate-pulse bg-bird align-middle" />
@@ -62,7 +65,7 @@ export function HeroPreview() {
                 </div>
               </div>
             ))}
-            {!ready ? <p className="text-sm text-white/45">Scanning indexed footage…</p> : null}
+            {!ready ? <p className="text-sm text-white/45">{t.preview.scanning}</p> : null}
           </div>
         </div>
       </div>

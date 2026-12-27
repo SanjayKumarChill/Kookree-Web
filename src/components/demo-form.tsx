@@ -2,21 +2,9 @@
 
 import { FormEvent, useMemo, useRef, useState } from "react";
 import { Honeypot, TurnstileField } from "@/components/enquiry-fields";
+import { useI18n } from "@/components/locale-provider";
 import { company } from "@/lib/site";
-
-const industries = [
-  "Security and surveillance",
-  "Government and public safety",
-  "Defence and maritime",
-  "Aviation and MRO",
-  "Healthcare and elder care",
-  "F&B and retail",
-  "Smart facilities",
-  "Other",
-];
-
-const cameraRanges = ["1–16", "17–64", "65–200", "200+"];
-const deployments = ["On-premise", "Edge", "Cloud", "Hybrid"];
+import { formatMessage, getMessages, type Messages } from "@/messages";
 
 type FormState = {
   name: string;
@@ -38,7 +26,7 @@ const emptyForm: FormState = {
   useCase: "",
 };
 
-function upcomingSlots() {
+function upcomingSlots(locale: "en" | "zh") {
   const slots: { id: string; label: string }[] = [];
   const date = new Date();
   date.setHours(0, 0, 0, 0);
@@ -48,15 +36,25 @@ function upcomingSlots() {
     if (day === 0 || day === 6) continue;
     for (const time of ["10:00", "14:00", "16:00"]) {
       if (slots.length >= 12) break;
-      const label = `${date.toLocaleDateString("en-SG", {
+      const label = `${date.toLocaleDateString(locale === "zh" ? "zh-CN" : "en-SG", {
         weekday: "short",
         day: "numeric",
         month: "short",
-      })} · ${time} SGT`;
+      })} · ${time} ${locale === "zh" ? "新加坡时间" : "SGT"}`;
       slots.push({ id: `${date.toISOString().slice(0, 10)}-${time}`, label });
     }
   }
   return slots;
+}
+
+function apiError(message: string | undefined, t: Messages, fallback: string) {
+  if (!message) return fallback;
+  const english = getMessages("en").api;
+  if (message === english.wait) return t.api.wait;
+  if (message === english.check) return t.api.check;
+  if (message === english.spam) return t.api.spam;
+  if (message === english.save) return t.api.save;
+  return message;
 }
 
 function validEmail(value: string) {
@@ -64,7 +62,8 @@ function validEmail(value: string) {
 }
 
 export function DemoForm({ contactEmail = company.email }: { contactEmail?: string }) {
-  const slots = useMemo(() => upcomingSlots(), []);
+  const { locale, t } = useI18n();
+  const slots = useMemo(() => upcomingSlots(locale), [locale]);
   const successRef = useRef<HTMLDivElement>(null);
   const [form, setForm] = useState<FormState>(emptyForm);
   const [slot, setSlot] = useState(slots[0]?.id ?? "");
@@ -82,13 +81,13 @@ export function DemoForm({ contactEmail = company.email }: { contactEmail?: stri
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const nextErrors: Partial<Record<keyof FormState, string>> = {};
-    if (!form.name.trim()) nextErrors.name = "Enter your name.";
-    if (!validEmail(form.email.trim())) nextErrors.email = "Enter a valid work email.";
-    if (!form.company.trim()) nextErrors.company = "Enter your company.";
-    if (!form.industry) nextErrors.industry = "Select an industry.";
-    if (!form.cameras) nextErrors.cameras = "Select a camera range.";
-    if (!form.deployment) nextErrors.deployment = "Select a deployment preference.";
-    if (!form.useCase.trim()) nextErrors.useCase = "Describe the use case.";
+    if (!form.name.trim()) nextErrors.name = t.form.nameError;
+    if (!validEmail(form.email.trim())) nextErrors.email = t.form.emailError;
+    if (!form.company.trim()) nextErrors.company = t.form.companyError;
+    if (!form.industry) nextErrors.industry = t.form.industryError;
+    if (!form.cameras) nextErrors.cameras = t.form.camerasError;
+    if (!form.deployment) nextErrors.deployment = t.form.deploymentError;
+    if (!form.useCase.trim()) nextErrors.useCase = t.form.useCaseError;
     setErrors(nextErrors);
     const firstError = (["name", "email", "company", "industry", "cameras", "deployment", "useCase"] as const).find(
       (key) => nextErrors[key],
@@ -123,7 +122,7 @@ export function DemoForm({ contactEmail = company.email }: { contactEmail?: stri
       const result = (await response.json()) as { error?: string; stored?: boolean; emailed?: boolean; fallbackEmail?: string };
       if (!response.ok) {
         setStatus("error");
-        setMessage(result.error || "The request could not be sent. Please try again.");
+        setMessage(apiError(result.error, t, t.form.sendError));
         return;
       }
       if (!result.stored && !result.emailed) setFallbackEmail(result.fallbackEmail || contactEmail);
@@ -131,20 +130,20 @@ export function DemoForm({ contactEmail = company.email }: { contactEmail?: stri
       window.setTimeout(() => successRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
     } catch {
       setStatus("error");
-      setMessage(`The request could not be sent. Please email ${contactEmail}.`);
+      setMessage(formatMessage(t.form.sendErrorEmail, { email: contactEmail }));
     }
   }
 
   if (status === "ready") {
     return (
       <div ref={successRef} className="card-light scroll-mt-28 rounded-[28px] p-6">
-        <h2 className="font-display text-2xl font-semibold">Demo request received</h2>
+        <h2 className="font-display text-2xl font-semibold">{t.form.successTitle}</h2>
         <p className="mt-3 text-sm leading-6 text-muted">
-          Thank you. The Kookree team will review your request and reply to {form.email}. You can also call {company.phone}.
+          {formatMessage(t.form.successBody, { email: form.email, phone: company.phone })}
         </p>
         {fallbackEmail ? (
           <p className="mt-3 text-sm leading-6 text-muted">
-            Online delivery is not connected on this copy of the site yet. Please also email{" "}
+            {t.form.fallback}{" "}
             <a className="font-semibold text-periwinkle" href={`mailto:${fallbackEmail}`}>
               {fallbackEmail}
             </a>
@@ -152,7 +151,7 @@ export function DemoForm({ contactEmail = company.email }: { contactEmail?: stri
           </p>
         ) : null}
         <button type="button" className="btn btn-outline mt-5" onClick={() => setStatus("idle")}>
-          Send another request
+          {t.form.again}
         </button>
       </div>
     );
@@ -162,15 +161,15 @@ export function DemoForm({ contactEmail = company.email }: { contactEmail?: stri
     <form onSubmit={onSubmit} className="card-light relative rounded-[28px] p-6" noValidate>
       <Honeypot value={honeypot} onChange={setHoneypot} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field id="name" label="Name" value={form.name} error={errors.name} onChange={(value) => update("name", value)} autoComplete="name" />
-        <Field id="email" label="Work email" type="email" value={form.email} error={errors.email} onChange={(value) => update("email", value)} autoComplete="email" />
-        <Field id="company" label="Company" value={form.company} error={errors.company} onChange={(value) => update("company", value)} autoComplete="organization" />
-        <Select id="industry" label="Industry" value={form.industry} error={errors.industry} options={industries} onChange={(value) => update("industry", value)} />
-        <Select id="cameras" label="Camera count" value={form.cameras} error={errors.cameras} options={cameraRanges} onChange={(value) => update("cameras", value)} />
-        <Select id="deployment" label="Deployment preference" value={form.deployment} error={errors.deployment} options={deployments} onChange={(value) => update("deployment", value)} />
+        <Field id="name" label={t.form.name} value={form.name} error={errors.name} onChange={(value) => update("name", value)} autoComplete="name" />
+        <Field id="email" label={t.form.email} type="email" value={form.email} error={errors.email} onChange={(value) => update("email", value)} autoComplete="email" />
+        <Field id="company" label={t.form.company} value={form.company} error={errors.company} onChange={(value) => update("company", value)} autoComplete="organization" />
+        <Select id="industry" label={t.form.industry} placeholder={t.form.select} value={form.industry} error={errors.industry} options={[...t.form.industries]} onChange={(value) => update("industry", value)} />
+        <Select id="cameras" label={t.form.cameras} placeholder={t.form.select} value={form.cameras} error={errors.cameras} options={[...t.form.cameraRanges]} onChange={(value) => update("cameras", value)} />
+        <Select id="deployment" label={t.form.deployment} placeholder={t.form.select} value={form.deployment} error={errors.deployment} options={[...t.form.deployments]} onChange={(value) => update("deployment", value)} />
       </div>
       <label className="mt-4 block text-sm font-medium" htmlFor="useCase">
-        Use case
+        {t.form.useCase}
       </label>
       <textarea
         id="useCase"
@@ -179,11 +178,11 @@ export function DemoForm({ contactEmail = company.email }: { contactEmail?: stri
         rows={4}
         aria-invalid={Boolean(errors.useCase)}
         className="mt-2 w-full rounded-2xl border border-black/10 bg-white px-3 py-3 text-sm"
-        placeholder="What should Sensemaker find, alert on, or summarise?"
+        placeholder={t.form.useCasePlaceholder}
       />
       {errors.useCase ? <p className="mt-1 text-sm text-ember">{errors.useCase}</p> : null}
       <fieldset className="mt-5">
-        <legend className="text-sm font-medium">Preferred demo slot</legend>
+        <legend className="text-sm font-medium">{t.form.slot}</legend>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {slots.map((item) => (
             <button
@@ -202,7 +201,7 @@ export function DemoForm({ contactEmail = company.email }: { contactEmail?: stri
       <TurnstileField onToken={setTurnstileToken} />
       {status === "error" ? <p className="mt-4 text-sm text-ember">{message}</p> : null}
       <button type="submit" className="btn btn-dark mt-6" disabled={status === "sending"}>
-        {status === "sending" ? "Sending request…" : "Send demo request"}
+        {status === "sending" ? t.form.sending : t.form.send}
       </button>
     </form>
   );
@@ -248,6 +247,7 @@ function Select({
   value,
   error,
   options,
+  placeholder,
   onChange,
 }: {
   id: string;
@@ -255,6 +255,7 @@ function Select({
   value: string;
   error?: string;
   options: string[];
+  placeholder: string;
   onChange: (value: string) => void;
 }) {
   return (
@@ -267,7 +268,7 @@ function Select({
         onChange={(event) => onChange(event.target.value)}
         className="mt-2 min-h-11 w-full rounded-2xl border border-black/10 bg-white px-3 text-sm"
       >
-        <option value="">Select</option>
+        <option value="">{placeholder}</option>
         {options.map((option) => (
           <option key={option} value={option}>
             {option}

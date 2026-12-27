@@ -1,27 +1,26 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { CtaBanner } from "@/components/cta-banner";
 import { PageHero } from "@/components/page-hero";
 import { getPosts } from "@/lib/content";
+import { getLocale } from "@/lib/locale-server";
+import { localizedMetadata } from "@/lib/page-meta";
+import { getMessages } from "@/messages";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: "Blog",
-  description: "Briefings on vision-language models, deployment choices, preset CCTV analytics, and privacy-by-design video intelligence.",
-  alternates: { canonical: "/blog" },
-};
+export async function generateMetadata() {
+  const t = getMessages(await getLocale());
+  return localizedMetadata("/blog", t.blog.metaTitle, t.blog.metaDescription);
+}
 
 export default async function BlogPage() {
-  const posts = await getPosts();
+  const locale = await getLocale();
+  const t = getMessages(locale);
+  const posts = await getPosts(locale);
 
   return (
     <>
-      <PageHero
-        eyebrow="Blog"
-        title="Briefings for teams evaluating video intelligence."
-        lede="Practical notes on VLMs, deployment choices, and the limits of preset-only CCTV analytics."
-      />
+      <PageHero eyebrow={t.blog.eyebrow} title={t.blog.title} lede={t.blog.lede} />
       <section className="bg-paper py-16">
         <div className="container-site grid gap-4 md:grid-cols-2">
           {posts.map((article) => (

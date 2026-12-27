@@ -1,11 +1,25 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+function resolveLocale(request: NextRequest) {
+  const param = request.nextUrl.searchParams.get("lang");
+  if (param === "zh" || param === "en") return param;
+  return request.cookies.get("kookree-lang")?.value === "zh" ? "zh" : "en";
+}
+
 export async function middleware(request: NextRequest) {
+  const locale = resolveLocale(request);
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-kookree-locale", locale);
+  requestHeaders.set("x-kookree-path", request.nextUrl.pathname);
+
+  const response = NextResponse.next({
+    request: { headers: requestHeaders },
+  });
+  response.cookies.set("kookree-lang", locale, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  const response = NextResponse.next({ request });
-
   if (!url || !key) return response;
 
   const supabase = createServerClient(url, key, {
@@ -32,19 +46,23 @@ export async function middleware(request: NextRequest) {
     const login = request.nextUrl.clone();
     login.pathname = "/admin/login";
     login.searchParams.set("next", path);
-    return NextResponse.redirect(login);
+    const redirect = NextResponse.redirect(login);
+    redirect.cookies.set("kookree-lang", locale, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+    return redirect;
   }
 
   if (isLogin && user) {
     const next = request.nextUrl.clone();
     next.pathname = "/admin";
     next.search = "";
-    return NextResponse.redirect(next);
+    const redirect = NextResponse.redirect(next);
+    redirect.cookies.set("kookree-lang", locale, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+    return redirect;
   }
 
   return response;
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)"],
 };

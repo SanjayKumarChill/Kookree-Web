@@ -1,27 +1,26 @@
-import type { Metadata } from "next";
 import { CtaBanner } from "@/components/cta-banner";
 import { PageHero } from "@/components/page-hero";
 import { getJobs, getSettings } from "@/lib/content";
+import { getLocale } from "@/lib/locale-server";
+import { localizedMetadata } from "@/lib/page-meta";
 import { sanitizeHtml } from "@/lib/sanitize";
+import { getMessages } from "@/messages";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: "Careers",
-  description: "Open roles at Kookree Pte Ltd in Singapore.",
-  alternates: { canonical: "/careers" },
-};
+export async function generateMetadata() {
+  const t = getMessages(await getLocale());
+  return localizedMetadata("/careers", t.careers.metaTitle, t.careers.metaDescription);
+}
 
 export default async function CareersPage() {
-  const [jobs, settings] = await Promise.all([getJobs(), getSettings()]);
+  const locale = await getLocale();
+  const t = getMessages(locale);
+  const [jobs, settings] = await Promise.all([getJobs(locale), getSettings()]);
 
   return (
     <>
-      <PageHero
-        eyebrow="Careers"
-        title="Work on video systems people can question in plain language."
-        lede="Kookree is a small Singapore team. Open roles are listed below. If none match exactly, you can still write with your background."
-      />
+      <PageHero eyebrow={t.careers.eyebrow} title={t.careers.title} lede={t.careers.lede} />
       <section className="bg-paper py-16">
         <div className="container-site grid gap-4">
           {jobs.map((job) => (
@@ -36,15 +35,15 @@ export default async function CareersPage() {
               />
               <a
                 className="btn btn-dark mt-5"
-                href={`mailto:${settings.contactEmail}?subject=${encodeURIComponent(`Careers: ${job.title}`)}`}
+                href={`mailto:${settings.contactEmail}?subject=${encodeURIComponent(`${t.careers.eyebrow}: ${job.title}`)}`}
               >
-                Apply by email
+                {t.careers.apply}
               </a>
             </article>
           ))}
         </div>
       </section>
-      <CtaBanner title="Want to talk about a role?" body="Write to the Kookree team with your background and the work you want to do." />
+      <CtaBanner title={t.careers.ctaTitle} body={t.careers.ctaBody} />
     </>
   );
 }

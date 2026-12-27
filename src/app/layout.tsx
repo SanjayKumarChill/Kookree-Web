@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { headers } from "next/headers";
+import { Inter, Noto_Sans_SC, Plus_Jakarta_Sans } from "next/font/google";
+import { LocaleProvider } from "@/components/locale-provider";
 import { SiteChrome } from "@/components/site-chrome";
-import { getSettings } from "@/lib/content";
+import { getSettingsForLocale } from "@/lib/content";
+import { htmlLang, languageAlternates } from "@/lib/locale";
+import { getLocale } from "@/lib/locale-server";
 import { siteUrl } from "@/lib/supabase/env";
+import { getMessages } from "@/messages";
 import "./globals.css";
 
 const inter = Inter({
@@ -17,39 +22,51 @@ const jakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
+const noto = Noto_Sans_SC({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-noto",
+  display: "swap",
+  preload: false,
+});
+
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl()),
-  title: {
-    default: "Kookree Sensemaker | Intelligent Video Understanding",
-    template: "%s | Kookree",
-  },
-  description:
-    "Sensemaker is Kookree’s vision-language platform for intelligent video understanding. Search footage in plain language, set real-time alerts, and deploy on existing cameras.",
-  alternates: { canonical: "/" },
-  icons: {
-    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }, { url: "/favicon.ico" }],
-    apple: "/apple-icon",
-  },
-  openGraph: {
-    title: "Kookree Sensemaker | Intelligent Video Understanding",
-    description:
-      "Search and understand video with plain language. Built in Singapore for enterprise, government, and defence environments.",
-    url: siteUrl(),
-    siteName: "Kookree",
-    locale: "en_SG",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Kookree Sensemaker | Intelligent Video Understanding",
-    description: "Search and understand video with plain language.",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const t = getMessages(locale);
+  return {
+    metadataBase: new URL(siteUrl()),
+    title: {
+      default: t.meta.title,
+      template: "%s | Kookree",
+    },
+    description: t.meta.description,
+    icons: {
+      icon: [{ url: "/favicon.svg", type: "image/svg+xml" }, { url: "/favicon.ico" }],
+      apple: "/apple-icon",
+    },
+    openGraph: {
+      title: t.meta.ogTitle,
+      description: t.meta.ogDescription,
+      siteName: "Kookree",
+      locale: locale === "zh" ? "zh_CN" : "en_SG",
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: t.meta.ogTitle,
+      description: t.meta.ogDescription,
+    },
+  };
+}
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const settings = await getSettings();
+  const locale = await getLocale();
+  const settings = await getSettingsForLocale(locale);
+  const path = (await headers()).get("x-kookree-path") || "/";
+  const alternates = languageAlternates(path, locale);
+  const t = getMessages(locale);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -60,7 +77,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     address: {
       "@type": "PostalAddress",
       streetAddress: "01-70, 81 Ayer Rajah Crescent",
-      addressLocality: "Singapore",
+      addressLocality: locale === "zh" ? "新加坡" : "Singapore",
       postalCode: "139967",
       addressCountry: "SG",
     },
@@ -68,26 +85,33 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   };
 
   return (
-    <html lang="en-SG" data-scroll-behavior="smooth">
-      <body className={`${inter.variable} ${jakarta.variable} antialiased`}>
+    <html lang={htmlLang(locale)} data-scroll-behavior="smooth">
+      <body className={`${inter.variable} ${jakarta.variable} ${noto.variable} antialiased`}>
+        <link rel="canonical" href={alternates.canonical} />
+        <link rel="alternate" hrefLang="en-SG" href={alternates.languages["en-SG"]} />
+        <link rel="alternate" hrefLang="zh-Hans" href={alternates.languages["zh-Hans"]} />
+        <link rel="alternate" hrefLang="x-default" href={alternates.languages["x-default"]} />
+        <meta property="og:url" content={alternates.canonical} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-bird focus:px-4 focus:py-2 focus:text-sm focus:font-semibold"
-        >
-          Skip to content
-        </a>
-        <SiteChrome
-          settings={{
-            address: settings.address,
-            contactEmail: settings.contactEmail,
-            phone: settings.phone,
-            phoneHref: settings.phoneHref,
-            linkedinUrl: settings.linkedinUrl,
-          }}
-        >
-          {children}
-        </SiteChrome>
+        <LocaleProvider locale={locale}>
+          <a
+            href="#main"
+            className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-bird focus:px-4 focus:py-2 focus:text-sm focus:font-semibold"
+          >
+            {t.skip}
+          </a>
+          <SiteChrome
+            settings={{
+              address: settings.address,
+              contactEmail: settings.contactEmail,
+              phone: settings.phone,
+              phoneHref: settings.phoneHref,
+              linkedinUrl: settings.linkedinUrl,
+            }}
+          >
+            {children}
+          </SiteChrome>
+        </LocaleProvider>
       </body>
     </html>
   );

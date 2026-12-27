@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ConfirmDelete } from "@/components/admin/confirm-delete";
 import { ImageDrop } from "@/components/admin/image-drop";
+import { LanguageTabs } from "@/components/admin/language-tabs";
 import { NoticeBanner } from "@/components/admin/notice";
 import { useUnsavedWarning } from "@/components/admin/use-unsaved";
 import { deleteTeamMember, isPreviewMode, listTeam, reorderTeam, saveTeamMember } from "@/lib/admin-data";
@@ -16,6 +17,7 @@ export default function AdminTeamPage() {
   const [notice, setNotice] = useState<{ tone: "success" | "error"; text: string } | null>(null);
   const [pending, setPending] = useState<TeamMember | null>(null);
   const [dragId, setDragId] = useState<string | null>(null);
+  const [lang, setLang] = useState<"en" | "zh">("en");
   useUnsavedWarning(Boolean(editing) && JSON.stringify(editing) !== saved);
 
   async function refresh() {
@@ -50,7 +52,7 @@ export default function AdminTeamPage() {
           type="button"
           className="btn btn-dark"
           onClick={() => {
-            const next = { id: `new-${Date.now()}`, name: "", role: "", bio: "", photoUrl: "", sortOrder: items.length + 1 };
+            const next = { id: `new-${Date.now()}`, name: "", role: "", bio: "", photoUrl: "", sortOrder: items.length + 1, roleZh: "", bioZh: "" };
             setEditing(next);
             setSaved(JSON.stringify(next));
           }}
@@ -62,13 +64,28 @@ export default function AdminTeamPage() {
       {editing ? (
         <section className="grid gap-5 rounded-[28px] bg-white p-5 xl:grid-cols-2">
           <div className="space-y-4">
+            <LanguageTabs value={lang} onChange={setLang} />
+            <p className="text-sm text-muted">Chinese is optional. Empty Chinese fields fall back to English on the website.</p>
             <Field label="Name" hint="Full name as it should appear on the website." value={editing.name} onChange={(name) => setEditing({ ...editing, name })} />
+            {lang === "en" ? (
+              <>
             <Field label="Role" hint="For example CEO or Co-Founder." value={editing.role} onChange={(role) => setEditing({ ...editing, role })} />
             <label className="block text-sm font-semibold">
               Short bio
               <span className="mt-1 block text-sm font-normal text-muted">Two or three sentences is enough.</span>
               <textarea value={editing.bio} onChange={(event) => setEditing({ ...editing, bio: event.target.value })} rows={4} className="mt-2 w-full rounded-2xl border border-black/10 px-3 py-3 text-sm font-normal" />
             </label>
+              </>
+            ) : (
+              <>
+            <Field label="Chinese role" hint="Optional. For example 首席执行官." value={editing.roleZh} onChange={(roleZh) => setEditing({ ...editing, roleZh })} />
+            <label className="block text-sm font-semibold">
+              Chinese short bio
+              <span className="mt-1 block text-sm font-normal text-muted">Optional. Shown when a visitor chooses 中文.</span>
+              <textarea value={editing.bioZh} onChange={(event) => setEditing({ ...editing, bioZh: event.target.value })} rows={4} className="mt-2 w-full rounded-2xl border border-black/10 px-3 py-3 text-sm font-normal" />
+            </label>
+              </>
+            )}
             <ImageDrop label="Photo" hint="Optional. A clear headshot works best." value={editing.photoUrl} preview={isPreviewMode()} onChange={(photoUrl) => setEditing({ ...editing, photoUrl })} />
             <div className="flex flex-wrap gap-2">
               <button
@@ -106,8 +123,8 @@ export default function AdminTeamPage() {
               <img src={editing.photoUrl} alt="" className="mt-4 h-24 w-24 rounded-full object-cover" />
             ) : null}
             <h2 className="mt-4 font-display text-2xl font-semibold">{editing.name || "Name"}</h2>
-            <p className="mt-1 text-sm font-medium text-periwinkle">{editing.role || "Role"}</p>
-            <p className="mt-3 text-sm leading-6 text-muted">{editing.bio || "The short bio will appear here."}</p>
+            <p className="mt-1 text-sm font-medium text-periwinkle">{(lang === "zh" ? editing.roleZh : editing.role) || "Role"}</p>
+            <p className="mt-3 text-sm leading-6 text-muted">{(lang === "zh" ? editing.bioZh : editing.bio) || "The short bio will appear here."}</p>
           </aside>
         </section>
       ) : null}

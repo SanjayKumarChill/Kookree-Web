@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { ConfirmDelete } from "@/components/admin/confirm-delete";
 import { NoticeBanner } from "@/components/admin/notice";
 import { useUnsavedWarning } from "@/components/admin/use-unsaved";
+import { LanguageTabs } from "@/components/admin/language-tabs";
 import { VisualEditor } from "@/components/admin/visual-editor";
 import { deleteJob, listJobs, saveJob } from "@/lib/admin-data";
 import type { JobOpening } from "@/lib/content";
@@ -16,6 +17,7 @@ export default function AdminJobsPage() {
   const [saved, setSaved] = useState("");
   const [notice, setNotice] = useState<{ tone: "success" | "error"; text: string } | null>(null);
   const [pending, setPending] = useState<JobOpening | null>(null);
+  const [lang, setLang] = useState<"en" | "zh">("en");
   useUnsavedWarning(Boolean(editing) && JSON.stringify(editing) !== saved);
 
   async function refresh() {
@@ -47,6 +49,11 @@ export default function AdminJobsPage() {
               descriptionHtml: "<p></p>",
               status: "draft",
               sortOrder: items.length + 1,
+              titleZh: "",
+              departmentZh: "",
+              locationZh: "",
+              employmentTypeZh: "",
+              descriptionHtmlZh: "",
             };
             setEditing(next);
             setSaved(JSON.stringify(next));
@@ -58,11 +65,25 @@ export default function AdminJobsPage() {
       <NoticeBanner notice={notice} />
       {editing ? (
         <section className="space-y-4 rounded-[28px] bg-white p-5">
+          <LanguageTabs value={lang} onChange={setLang} />
+          <p className="text-sm text-muted">Chinese is optional. Empty Chinese fields fall back to English on the website.</p>
+          {lang === "en" ? (
+            <>
           <Field label="Job title" hint="For example Platform engineer." value={editing.title} onChange={(title) => setEditing({ ...editing, title })} />
           <Field label="Team" hint="For example Engineering or Business." value={editing.department} onChange={(department) => setEditing({ ...editing, department })} />
           <Field label="Location" hint="For example Singapore, or Remote." value={editing.location} onChange={(location) => setEditing({ ...editing, location })} />
           <Field label="Job type" hint="For example Full-time or Contract." value={editing.employmentType} onChange={(employmentType) => setEditing({ ...editing, employmentType })} />
           <VisualEditor label="Job description" value={editing.descriptionHtml} onChange={(descriptionHtml) => setEditing({ ...editing, descriptionHtml })} />
+            </>
+          ) : (
+            <>
+          <Field label="Chinese job title" hint="Optional. Shown when a visitor chooses 中文." value={editing.titleZh} onChange={(titleZh) => setEditing({ ...editing, titleZh })} />
+          <Field label="Chinese team" hint="Optional. For example 工程." value={editing.departmentZh} onChange={(departmentZh) => setEditing({ ...editing, departmentZh })} />
+          <Field label="Chinese location" hint="Optional. For example 新加坡." value={editing.locationZh} onChange={(locationZh) => setEditing({ ...editing, locationZh })} />
+          <Field label="Chinese job type" hint="Optional. For example 全职." value={editing.employmentTypeZh} onChange={(employmentTypeZh) => setEditing({ ...editing, employmentTypeZh })} />
+          <VisualEditor label="Chinese job description" value={editing.descriptionHtmlZh || "<p></p>"} onChange={(descriptionHtmlZh) => setEditing({ ...editing, descriptionHtmlZh })} />
+            </>
+          )}
           <label className="block text-sm font-semibold">
             Visibility
             <select className="mt-2 min-h-12 w-full rounded-2xl border border-black/10 px-3 text-sm" value={editing.status} onChange={(event) => setEditing({ ...editing, status: event.target.value === "published" ? "published" : "draft" })}>
@@ -72,9 +93,9 @@ export default function AdminJobsPage() {
           </label>
           <div className="rounded-[24px] bg-paper p-4">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-periwinkle">Live preview</p>
-            <h2 className="mt-2 font-display text-2xl font-semibold">{editing.title || "Job title"}</h2>
+            <h2 className="mt-2 font-display text-2xl font-semibold">{(lang === "zh" ? editing.titleZh : editing.title) || "Job title"}</h2>
             <p className="mt-2 text-sm text-muted">
-              {editing.department} · {editing.location} · {editing.employmentType}
+              {lang === "zh" ? editing.departmentZh || editing.department : editing.department} · {lang === "zh" ? editing.locationZh || editing.location : editing.location} · {lang === "zh" ? editing.employmentTypeZh || editing.employmentType : editing.employmentType}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">

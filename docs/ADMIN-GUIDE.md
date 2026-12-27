@@ -25,7 +25,7 @@ If you forget the password, ask the person who set up the website to send a rese
 
 1. Open the section from the menu.
 2. Press **Add** to create a new item, or **Edit** to change an existing one.
-3. Fill in the form. Each field has a short note explaining what to enter.
+3. Fill in the form. Each field has a short note explaining what to enter. Use the **English** and **中文** tabs when a form has them. Chinese is optional. If a Chinese field is left empty, the website shows the English text.
 4. Use the preview on the right, or below the form, to check how it will look.
 5. Press **Save**. A green message means the change was stored.
 6. Press **View on site** to open the public page.
