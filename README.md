@@ -62,6 +62,20 @@ insert into public.admins (user_id, email)
 values ('PASTE-USER-UUID', 'client@example.com');
 ```
 
+The sign-in form accepts either a full email or a plain username. If the typed value has no `@`, the site signs in as `<username>@admin.kookree.local`.
+
+To add a username-style admin:
+
+1. In Supabase Auth, create the user `<name>@admin.kookree.local` and confirm the email.
+2. Insert that user into `public.admins`, using the same email and the new user’s UUID.
+
+```sql
+insert into public.admins (user_id, email)
+values ('PASTE-USER-UUID', 'name@admin.kookree.local');
+```
+
+The person can then sign in at `/admin` with the plain username `<name>`.
+
 Only people listed in `public.admins` can change website content. Visitors can read published content only.
 
 ### 4. Add environment variables in Vercel

@@ -9,7 +9,7 @@ import { hasSupabasePublicConfig } from "@/lib/supabase/env";
 export default function AdminLoginPage() {
   const router = useRouter();
   const params = useSearchParams();
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -24,11 +24,13 @@ export default function AdminLoginPage() {
     }
     const supabase = createBrowserSupabase();
     if (!supabase) return;
+    const trimmed = username.trim();
+    const email = trimmed.includes("@") ? trimmed : `${trimmed}@admin.kookree.local`;
     setBusy(true);
     const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
     setBusy(false);
     if (signInError) {
-      setError("That email or password was not recognised. Please try again.");
+      setError("That username, email, or password was not recognised. Please try again.");
       return;
     }
     router.push(params.get("next") || "/admin");
@@ -49,14 +51,18 @@ export default function AdminLoginPage() {
             without signing in.
           </p>
         ) : null}
-        <label className="mt-5 block text-sm font-semibold" htmlFor="email">
-          Email
+        <label className="mt-5 block text-sm font-semibold" htmlFor="username">
+          Username or email
+          <span className="mt-1 block text-sm font-normal text-muted">用户名或邮箱</span>
           <input
-            id="email"
-            type="email"
+            id="username"
+            type="text"
+            inputMode="text"
             autoComplete="username"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            autoCapitalize="none"
+            spellCheck={false}
+            value={username}
+            onChange={(event) => setUsername(event.target.value)}
             className="mt-2 min-h-12 w-full rounded-2xl border border-black/10 px-3 text-sm"
             required={connected}
           />

@@ -5,10 +5,12 @@ This guide is for the person who updates the public website. You do not need to 
 ## Sign in
 
 1. Open the website address and add `/admin` at the end. For example: `https://kookree.vercel.app/admin`.
-2. Enter the email and password you were given.
+2. Enter the username or email you were given, plus the password. A plain username such as `demos` is enough.
 3. You will see the admin home page.
 
 If you forget the password, ask the person who set up the website to send a reset from the login system.
+
+To add a username-style admin, create the user `<name>@admin.kookree.local` in Supabase Auth with the email confirmed, then insert that user into `public.admins`. They can sign in with `<name>` only.
 
 ## What each menu item does
 
