@@ -1,10 +1,8 @@
-import { articles } from "@/lib/articles";
 import { pickText, type Locale } from "@/lib/locale";
 import { organisations as fallbackOrganisations, type Organisation } from "@/lib/organisations";
-import { htmlFromSections } from "@/lib/sanitize";
 import { company, metrics as fallbackMetrics, team as fallbackTeam } from "@/lib/site";
 import { getPublicSupabase } from "@/lib/supabase/public";
-import { caseStudyZh, jobZh, metricsZh, organisationZh, postZh, teamZh } from "@/lib/zh-content";
+import { caseStudyZh, metricsZh, organisationZh, teamZh } from "@/lib/zh-content";
 import { formatMessage, getMessages } from "@/messages";
 
 export type SiteSettings = {
@@ -13,7 +11,6 @@ export type SiteSettings = {
   phoneHref: string;
   address: string;
   linkedinUrl: string;
-  bookingUrl: string;
   notifyEmail: string;
   metrics: { value: string; label: string; note: string }[];
   addressZh: string;
@@ -92,7 +89,6 @@ export const fallbackSettings: SiteSettings = {
   phoneHref: company.phoneHref,
   address: company.address,
   linkedinUrl: company.linkedin,
-  bookingUrl: "",
   notifyEmail: company.email,
   metrics: fallbackMetrics.map((metric) => ({ ...metric })),
   addressZh: "01-70, 81 Ayer Rajah Crescent, 新加坡 139967",
@@ -119,9 +115,9 @@ export const fallbackCaseStudies: CaseStudy[] = [
     slug: "aircraft-engine-inspection",
     title: "Aircraft-engine inspection",
     summary:
-      "The third IMDA PIXEL / OIP win addressed aircraft-engine borescope inspection for aerospace MRO, supporting human-in-the-loop review of defects such as cracks, corrosion, foreign object debris, and thermal damage.",
+      "Lianhe Zaobao reported that Kookree’s third consecutive IMDA Open Innovation Platform win was a challenge to inspect aircraft-engine faults and defects with AI cameras. A*STAR lists Kookree Pte Ltd as the 2024 winner for video-based defect detection for aircraft engine inspection for SAESL.",
     bodyHtml:
-      "<p>The third IMDA PIXEL / OIP win addressed aircraft-engine borescope inspection for aerospace MRO. The work supports human-in-the-loop review of defects such as cracks, corrosion, foreign object debris, and thermal damage. A*STAR ARTC published Kookree as the winner of the related 2024 startup challenge problem statement for SAESL.</p>",
+      "<p>Lianhe Zaobao reported that Kookree’s third consecutive IMDA Open Innovation Platform win was a challenge to inspect aircraft-engine faults and defects with AI cameras. A*STAR’s Advanced Remanufacturing and Technology Centre lists Kookree Pte Ltd as the winner of the 2024 challenge statement on video-based defect detection for aircraft engine inspection for SAESL. A challenge win is not described here as a completed deployment.</p>",
     coverUrl: "",
     organisation: "A*STAR ARTC / SAESL",
     status: "published",
@@ -133,9 +129,9 @@ export const fallbackCaseStudies: CaseStudy[] = [
     slug: "sensecare-msf",
     title: "SENSECARE for MSF",
     summary:
-      "Kookree’s fourth IMDA OIP win addressed a child-protection challenge from the Ministry of Social and Family Development. SENSECARE is described as an AI-powered, privacy-preserving early warning and response system.",
+      "On 3 December 2026, Kookree announced a fourth IMDA Open Innovation Platform win for a child-protection challenge from the Ministry of Social and Family Development. The announcement describes SENSECARE as an AI-powered, privacy-preserving early warning and response system, and says delivery is still ahead.",
     bodyHtml:
-      "<p>Kookree’s fourth IMDA OIP win addressed a child-protection challenge from the Ministry of Social and Family Development. SENSECARE is described as an AI-powered, privacy-preserving early warning and response system designed to identify potential safeguarding concerns without relying on conventional video surveillance.</p>",
+      "<p>On 3 December 2026, Kookree announced a fourth IMDA Open Innovation Platform win for a child-protection challenge from Singapore’s Ministry of Social and Family Development. The announcement describes SENSECARE as an AI-powered, privacy-preserving early warning and response system designed to identify potential safeguarding concerns and enable timely intervention without relying on conventional video surveillance. It also says winning is one milestone and delivery is still the responsibility ahead.</p>",
     coverUrl: "",
     organisation: "Ministry of Social and Family Development",
     status: "published",
@@ -161,72 +157,18 @@ export const fallbackCaseStudies: CaseStudy[] = [
     slug: "maritime-defence-dialogue",
     title: "Maritime and defence dialogue",
     summary:
-      "Asian Defence Journal interviewed CEO Kelvin Kok at IMDEX Asia 2025 on privacy, maritime domain awareness, natural-language video search, and edge or on-premise deployment.",
+      "Asian Defence Journal interviewed Kelvin Kok at IMDEX Asia 2025, describing him as CEO of Kookree AI, on privacy, maritime domain awareness, natural-language video search, and edge, on-premise, and cloud deployment.",
     bodyHtml:
-      "<p>Asian Defence Journal interviewed CEO Kelvin Kok at IMDEX Asia 2025 on privacy, maritime domain awareness, natural-language video search, and edge or on-premise deployment.</p>",
+      "<p>Asian Defence Journal interviewed Kelvin Kok at IMDEX Asia 2025, describing him as CEO of Kookree AI. The interview covers privacy-by-design, maritime domain awareness, no-code video analytics, natural-language video search, and edge, on-premise, and cloud deployment.</p>",
     coverUrl: "",
     organisation: "IMDEX Asia",
     status: "published",
     sortOrder: 5,
     ...zhStory("maritime-defence-dialogue"),
   },
-  {
-    id: "pilots",
-    slug: "operational-pilots",
-    title: "Operational pilots",
-    summary:
-      "Kookree’s public materials describe deployments and trials across security, media, storage, logistics, airport, and defence users.",
-    bodyHtml:
-      "<p>Kookree’s public materials describe deployments and trials across security, media, storage, logistics, airport, and defence users. Detailed customer outcomes beyond these public statements are available under NDA.</p>",
-    coverUrl: "",
-    organisation: "Public materials",
-    status: "published",
-    sortOrder: 6,
-    ...zhStory("operational-pilots"),
-  },
 ];
 
-export const fallbackJobs: JobOpening[] = [
-  {
-    id: "applied-ai",
-    slug: "applied-ai-computer-vision",
-    title: "Applied AI and computer vision",
-    department: "Engineering",
-    location: "Singapore",
-    employmentType: "Full-time",
-    descriptionHtml:
-      "<p>Model, evaluation, and deployment work behind Sensemaker. Write to the team with your background if this matches your experience.</p>",
-    status: "published",
-    sortOrder: 1,
-    ...zhJob("applied-ai-computer-vision"),
-  },
-  {
-    id: "platform",
-    slug: "platform-integration-engineering",
-    title: "Platform and integration engineering",
-    department: "Engineering",
-    location: "Singapore",
-    employmentType: "Full-time",
-    descriptionHtml:
-      "<p>Camera ingest, on-premise delivery, and operator interfaces for Sensemaker deployments.</p>",
-    status: "published",
-    sortOrder: 2,
-    ...zhJob("platform-integration-engineering"),
-  },
-  {
-    id: "engagement",
-    slug: "enterprise-public-sector-engagement",
-    title: "Enterprise and public-sector engagement",
-    department: "Business",
-    location: "Singapore",
-    employmentType: "Full-time",
-    descriptionHtml:
-      "<p>Scoping pilots with security, government, and industry teams.</p>",
-    status: "published",
-    sortOrder: 3,
-    ...zhJob("enterprise-public-sector-engagement"),
-  },
-];
+export const fallbackJobs: JobOpening[] = [];
 
 function zhStory(slug: string) {
   const zh = caseStudyZh[slug];
@@ -235,17 +177,6 @@ function zhStory(slug: string) {
     summaryZh: zh?.summary ?? "",
     bodyHtmlZh: zh?.bodyHtml ?? "",
     organisationZh: zh?.organisation ?? "",
-  };
-}
-
-function zhJob(slug: string) {
-  const zh = jobZh[slug];
-  return {
-    titleZh: zh?.title ?? "",
-    departmentZh: zh?.department ?? "",
-    locationZh: zh?.location ?? "",
-    employmentTypeZh: zh?.employmentType ?? "",
-    descriptionHtmlZh: zh?.descriptionHtml ?? "",
   };
 }
 
@@ -297,37 +228,14 @@ function localizeOrganisation(org: Organisation, locale: Locale, extras?: {
     shortName: pickText(locale, org.shortName, extras?.shortNameZh || builtin?.shortName),
     sector: pickText(locale, org.sector, extras?.sectorZh || builtin?.sector),
     paragraph: pickText(locale, org.paragraph, extras?.paragraphZh || builtin?.paragraph),
-    capabilities: extras?.capabilitiesZh?.length ? extras.capabilitiesZh : builtin?.capabilities?.length ? builtin.capabilities : org.capabilities,
+    capabilities: extras?.capabilitiesZh ? extras.capabilitiesZh : builtin?.capabilities ?? org.capabilities,
     logoAlt: `${name} 标识`,
     crestAlt: org.crest ? `${name} 徽章` : undefined,
   };
 }
 
 export function fallbackPosts(): BlogPost[] {
-  return articles.map((article) => {
-    const zh = postZh[article.slug];
-    return {
-      id: article.slug,
-      slug: article.slug,
-      title: article.title,
-      dek: article.dek,
-      bodyHtml: htmlFromSections(article.body),
-      coverUrl: "",
-      category: article.category,
-      author: "Kookree",
-      seoTitle: article.title,
-      seoDescription: article.dek,
-      status: "published" as const,
-      publishedAt: article.date,
-      readTime: article.readTime || formatReadTime(htmlFromSections(article.body), "en"),
-      titleZh: zh?.title ?? "",
-      dekZh: zh?.dek ?? "",
-      bodyHtmlZh: zh?.bodyHtml ?? "",
-      categoryZh: zh?.category ?? "",
-      seoTitleZh: zh?.seoTitle ?? "",
-      seoDescriptionZh: zh?.seoDescription ?? "",
-    };
-  });
+  return [];
 }
 
 export function fallbackTeamMembers(): TeamMember[] {
@@ -374,15 +282,14 @@ export async function getSettings(): Promise<SiteSettings> {
   return safeQuery(async () => {
     const { data, error } = await supabase.from("site_settings").select("*").eq("id", 1).maybeSingle();
     if (error || !data) return fallbackSettings;
-    const metrics = Array.isArray(data.metrics) && data.metrics.length > 0 ? data.metrics : fallbackSettings.metrics;
-    const metricsZhRows = Array.isArray(data.metrics_zh) && data.metrics_zh.length > 0 ? data.metrics_zh : fallbackSettings.metricsZh;
+    const metrics = Array.isArray(data.metrics) ? data.metrics : fallbackSettings.metrics;
+    const metricsZhRows = Array.isArray(data.metrics_zh) ? data.metrics_zh : fallbackSettings.metricsZh;
     return {
       contactEmail: data.contact_email || fallbackSettings.contactEmail,
       phone: data.phone || fallbackSettings.phone,
       phoneHref: phoneHref(data.phone || fallbackSettings.phone),
       address: data.address || fallbackSettings.address,
       linkedinUrl: data.linkedin_url || fallbackSettings.linkedinUrl,
-      bookingUrl: data.booking_url || "",
       notifyEmail: data.notify_email || data.contact_email || fallbackSettings.notifyEmail,
       metrics,
       addressZh: data.address_zh || fallbackSettings.addressZh,
@@ -413,7 +320,8 @@ export async function getOrganisations(locale?: Locale): Promise<Organisation[]>
       .select("*")
       .eq("published", true)
       .order("sort_order", { ascending: true });
-    if (error || !data?.length) return null;
+    if (error) return null;
+    if (!data?.length) return [];
     return data.map((row) =>
       localizeOrganisation(
         {
@@ -457,7 +365,8 @@ export async function getTeam(locale?: Locale): Promise<TeamMember[]> {
           .select("*")
           .eq("published", true)
           .order("sort_order", { ascending: true });
-        if (error || !data?.length) return fallback;
+        if (error) return fallback;
+        if (!data?.length) return [];
         return data.map((row) => ({
           id: row.id,
           name: row.name,
@@ -466,7 +375,7 @@ export async function getTeam(locale?: Locale): Promise<TeamMember[]> {
           photoUrl: row.photo_url || "",
           sortOrder: row.sort_order ?? 0,
           roleZh: row.role_zh || teamZh[row.name]?.role || "",
-          bioZh: row.bio_zh || teamZh[row.name]?.bio || "",
+          bioZh: row.bio_zh || "",
         }));
       }, fallback);
 
@@ -488,7 +397,8 @@ export async function getPosts(locale?: Locale): Promise<BlogPost[]> {
           .select("*")
           .eq("status", "published")
           .order("published_at", { ascending: false });
-        if (error || !data?.length) return fallbackPosts();
+        if (error) return fallbackPosts();
+        if (!data?.length) return [];
         return data.map(mapPost);
       }, fallbackPosts());
 
@@ -511,7 +421,8 @@ export async function getCaseStudies(locale?: Locale): Promise<CaseStudy[]> {
           .select("*")
           .eq("status", "published")
           .order("sort_order", { ascending: true });
-        if (error || !data?.length) return fallbackCaseStudies;
+        if (error) return fallbackCaseStudies;
+        if (!data?.length) return [];
         return data.map((row) => ({
           id: row.id,
           slug: row.slug,
@@ -549,7 +460,8 @@ export async function getJobs(locale?: Locale): Promise<JobOpening[]> {
           .select("*")
           .eq("status", "published")
           .order("sort_order", { ascending: true });
-        if (error || !data?.length) return fallbackJobs;
+        if (error) return fallbackJobs;
+        if (!data?.length) return [];
         return data.map((row) => ({
           id: row.id,
           slug: row.slug,
@@ -560,11 +472,11 @@ export async function getJobs(locale?: Locale): Promise<JobOpening[]> {
           descriptionHtml: row.description_html || "",
           status: "published" as const,
           sortOrder: row.sort_order ?? 0,
-          titleZh: row.title_zh || jobZh[row.slug]?.title || "",
-          departmentZh: row.department_zh || jobZh[row.slug]?.department || "",
-          locationZh: row.location_zh || jobZh[row.slug]?.location || "",
-          employmentTypeZh: row.employment_type_zh || jobZh[row.slug]?.employmentType || "",
-          descriptionHtmlZh: row.description_html_zh || jobZh[row.slug]?.descriptionHtml || "",
+          titleZh: row.title_zh || "",
+          departmentZh: row.department_zh || "",
+          locationZh: row.location_zh || "",
+          employmentTypeZh: row.employment_type_zh || "",
+          descriptionHtmlZh: row.description_html_zh || "",
         }));
       }, fallbackJobs);
 
@@ -580,7 +492,6 @@ export async function getJobs(locale?: Locale): Promise<JobOpening[]> {
 
 function mapPost(row: Record<string, unknown>): BlogPost {
   const slug = String(row.slug);
-  const builtin = postZh[slug];
   const bodyHtml = String(row.body_html ?? "");
   return {
     id: String(row.id),
@@ -596,11 +507,11 @@ function mapPost(row: Record<string, unknown>): BlogPost {
     status: row.status === "draft" ? "draft" : "published",
     publishedAt: row.published_at ? String(row.published_at) : "",
     readTime: "",
-    titleZh: String(row.title_zh || builtin?.title || ""),
-    dekZh: String(row.dek_zh || builtin?.dek || ""),
-    bodyHtmlZh: String(row.body_html_zh || builtin?.bodyHtml || ""),
-    categoryZh: String(row.category_zh || builtin?.category || ""),
-    seoTitleZh: String(row.seo_title_zh || builtin?.seoTitle || ""),
-    seoDescriptionZh: String(row.seo_description_zh || builtin?.seoDescription || ""),
+    titleZh: String(row.title_zh || ""),
+    dekZh: String(row.dek_zh || ""),
+    bodyHtmlZh: String(row.body_html_zh || ""),
+    categoryZh: String(row.category_zh || ""),
+    seoTitleZh: String(row.seo_title_zh || ""),
+    seoDescriptionZh: String(row.seo_description_zh || ""),
   };
 }

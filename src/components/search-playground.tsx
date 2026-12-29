@@ -42,6 +42,7 @@ export function SearchPlayground() {
       <div className="border-b border-white/10 px-5 py-4 sm:px-6">
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-bird">{t.playground.eyebrow}</p>
         <h3 className="mt-2 font-display text-2xl font-semibold tracking-[-0.03em] text-white">{t.playground.title}</h3>
+        <p className="mt-2 text-sm leading-6 text-white/60">{t.playground.note}</p>
       </div>
       <div className="grid gap-6 p-5 lg:grid-cols-[0.9fr_1.1fr] lg:p-6">
         <div>
@@ -100,18 +101,20 @@ export function SearchPlayground() {
             </div>
           </div>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className={`grid gap-3 ${results.length > 1 ? "sm:grid-cols-2" : ""}`}>
           {(scanning ? [] : results).map((clip) => (
             <article key={clip.id} className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
-              <CameraScene scene={clip.scene} highlight label={`${clip.camera} · ${clip.location}`} />
+              <CameraScene scene={clip.scene} highlight={clip.id === results[0]?.id} label={`${clip.camera} · ${clip.location}`} />
               <div className="p-3">
                 <div className="flex items-start justify-between gap-2">
                   <h4 className="text-sm font-medium text-white">{clip.title}</h4>
-                  <span className="rounded-full bg-emerald-400/15 px-2 py-1 text-xs font-semibold text-emerald-300">
-                    {clip.confidence}%
+                  <span className="rounded-full bg-bird/15 px-2 py-1 text-xs font-semibold text-bird">
+                    {t.playground.illustrative}
                   </span>
                 </div>
-                <p className="mt-2 font-mono text-[11px] text-white/50">{clip.timestamp}</p>
+                <p className="mt-2 font-mono text-[11px] text-white/50">
+                  {clip.camera} · {clip.timestamp}
+                </p>
               </div>
             </article>
           ))}

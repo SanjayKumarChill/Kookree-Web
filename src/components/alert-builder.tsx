@@ -3,10 +3,20 @@
 import { useMemo, useState } from "react";
 import { useI18n } from "@/components/locale-provider";
 
-const channels = ["WhatsApp", "Email", "VMS", "Webhook / Push"] as const;
+function localizeTime(timestamp: string, locale: string) {
+  if (locale !== "zh") return timestamp;
+  return timestamp
+    .replace(" Mon ", " 周一 ")
+    .replace(" Tue ", " 周二 ")
+    .replace(" Wed ", " 周三 ")
+    .replace(" Thu ", " 周四 ")
+    .replace(" Fri ", " 周五 ");
+}
+
+const channels = ["WhatsApp", "Email", "Push"] as const;
 
 export function AlertBuilder() {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const rules = t.alerts.rules;
   const [ruleIndex, setRuleIndex] = useState(0);
   const [enabled, setEnabled] = useState(true);
@@ -16,11 +26,14 @@ export function AlertBuilder() {
 
   const preview = useMemo(
     () => ({
-      camera: ruleIndex === 1 ? "CAM-22" : ruleIndex === 2 ? "CAM-02" : "CAM-11",
-      time: "18-09-2026 10:08:29",
+      camera: ruleIndex === 1 ? "CAM-04" : ruleIndex === 2 ? "CAM-18" : "CAM-11",
+      time: localizeTime(
+        ruleIndex === 1 ? "18-09-2026 Fri 16:05:52" : ruleIndex === 2 ? "15-09-2026 Tue 11:02:24" : "14-09-2026 Mon 10:08:29",
+        locale,
+      ),
       summary: rule,
     }),
-    [rule, ruleIndex],
+    [locale, rule, ruleIndex],
   );
 
   function toggleChannel(channel: string) {
@@ -93,6 +106,7 @@ export function AlertBuilder() {
         <button type="button" className="btn btn-dark mt-6" onClick={fire} disabled={!enabled || selected.length === 0}>
           {t.alerts.preview}
         </button>
+        <p className="mt-4 text-sm leading-6 text-muted">{t.alerts.note}</p>
       </div>
       <div className="rounded-[28px] bg-ink p-6 text-white">
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-bird">{t.alerts.live}</p>

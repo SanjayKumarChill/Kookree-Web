@@ -1,5 +1,4 @@
 import { ContactForm } from "@/components/contact-form";
-import { DemoForm } from "@/components/demo-form";
 import { PageHero } from "@/components/page-hero";
 import { getSettingsForLocale } from "@/lib/content";
 import { getLocale } from "@/lib/locale-server";
@@ -24,19 +23,7 @@ export default async function ContactPage() {
       <PageHero eyebrow={t.contact.eyebrow} title={t.contact.title} lede={t.contact.lede} />
       <section className="bg-paper py-16">
         <div className="container-site grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
-          <div className="space-y-6">
-            {settings.bookingUrl ? (
-              <div className="card-light rounded-[28px] p-6">
-                <h2 className="font-display text-2xl font-semibold">{t.contact.bookingTitle}</h2>
-                <p className="mt-2 text-sm leading-6 text-muted">{t.contact.bookingBody}</p>
-                <a href={settings.bookingUrl} className="btn btn-primary mt-4" target="_blank" rel="noreferrer">
-                  {t.contact.bookingCta}
-                </a>
-              </div>
-            ) : null}
-            <DemoForm contactEmail={settings.contactEmail} />
-            <ContactForm contactEmail={settings.contactEmail} />
-          </div>
+          <ContactForm contactEmail={settings.contactEmail} />
           <aside className="rounded-[28px] bg-ink p-6 text-white">
             <h2 className="font-display text-2xl font-semibold">{t.contact.office}</h2>
             <p className="mt-4 text-sm leading-7 text-white/75">

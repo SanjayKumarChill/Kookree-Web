@@ -4,9 +4,7 @@ import { CtaBanner } from "@/components/cta-banner";
 import { HeroPreview } from "@/components/hero-preview";
 import { HomeHeroCopy } from "@/components/home-hero-copy";
 import { HowItWorks } from "@/components/how-it-works";
-import { IndustrySwitcher } from "@/components/industry-switcher";
 import { LogoWall } from "@/components/logo-wall";
-import { RoiCalculator } from "@/components/roi-calculator";
 import { SearchPlayground } from "@/components/search-playground";
 import { getOrganisations, getSettingsForLocale } from "@/lib/content";
 import { getLocale } from "@/lib/locale-server";
@@ -38,31 +36,35 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="bg-paper py-16">
-        <div className="container-site">
-          <p className="eyebrow">{t.home.trustedEyebrow}</p>
-          <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.03em]">{t.home.trustedTitle}</h2>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">{t.home.trustedBody}</p>
-          <div className="mt-8">
-            <LogoWall organisations={organisations} />
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-ink py-16 text-white">
-        <div className="container-site grid gap-4 md:grid-cols-3">
-          {settings.metrics.map((metric) => (
-            <div key={metric.label} className="rounded-[24px] border border-white/10 bg-white/[0.03] p-6">
-              <p className="font-display text-5xl font-semibold tracking-[-0.05em] text-bird">{metric.value}</p>
-              <h2 className="mt-3 font-display text-xl font-semibold">{metric.label}</h2>
-              <p className="mt-2 text-sm leading-6 text-white/65">{metric.note}</p>
+      {organisations.length > 0 ? (
+        <section className="bg-paper py-16">
+          <div className="container-site">
+            <p className="eyebrow">{t.home.trustedEyebrow}</p>
+            <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.03em]">{t.home.trustedTitle}</h2>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">{t.home.trustedBody}</p>
+            <div className="mt-8">
+              <LogoWall organisations={organisations} />
             </div>
-          ))}
-        </div>
-        <p className="container-site mt-4 text-xs text-white/45">{t.home.metricsNote}</p>
-      </section>
+          </div>
+        </section>
+      ) : null}
 
-      <section id="demo" className="scroll-mt-28 bg-ink pb-20 text-white">
+      {settings.metrics.length > 0 ? (
+        <section className="bg-ink py-16 text-white">
+          <div className="container-site grid gap-4 md:grid-cols-3">
+            {settings.metrics.map((metric) => (
+              <div key={metric.label} className="rounded-[24px] border border-white/10 bg-white/[0.03] p-6">
+                <p className="font-display text-5xl font-semibold tracking-[-0.05em] text-bird">{metric.value}</p>
+                <h2 className="mt-3 font-display text-xl font-semibold">{metric.label}</h2>
+                <p className="mt-2 text-sm leading-6 text-white/65">{metric.note}</p>
+              </div>
+            ))}
+          </div>
+          <p className="container-site mt-4 text-xs text-white/45">{t.home.metricsNote}</p>
+        </section>
+      ) : null}
+
+      <section id="illustration" className="scroll-mt-28 bg-ink pb-20 text-white">
         <div className="container-site">
           <SearchPlayground />
         </div>
@@ -95,26 +97,6 @@ export default async function HomePage() {
           <p className="mt-3 text-sm text-muted md:hidden">{t.home.compareSwipe}</p>
           <div className="mt-8 max-w-full overflow-x-auto pb-2">
             <Comparison />
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-paper-2 py-20">
-        <div className="container-site">
-          <p className="eyebrow">{t.home.roiEyebrow}</p>
-          <h2 className="mt-3 max-w-2xl font-display text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">{t.home.roiTitle}</h2>
-          <div className="mt-8">
-            <RoiCalculator />
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-paper py-20">
-        <div className="container-site">
-          <p className="eyebrow">{t.home.industryEyebrow}</p>
-          <h2 className="mt-3 max-w-2xl font-display text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">{t.home.industryTitle}</h2>
-          <div className="mt-8">
-            <IndustrySwitcher />
           </div>
         </div>
       </section>

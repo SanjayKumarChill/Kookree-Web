@@ -32,7 +32,7 @@ export function SiteHeader() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#0b0d11]/94 backdrop-blur-xl">
-      <div className="container-site flex h-[72px] items-center justify-between gap-4">
+      <div className="container-site flex h-[72px] min-w-0 items-center justify-between gap-3">
         <Logo tone="dark" />
         <nav className="hidden items-center gap-5 lg:flex" aria-label={t.nav.platform}>
           {nav.map((item) => {
@@ -51,12 +51,12 @@ export function SiteHeader() {
             );
           })}
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <Suspense fallback={<span className="inline-flex min-h-11 items-center px-3 text-sm font-semibold text-white">{t.language.switchTo}</span>}>
             <LanguageToggle />
           </Suspense>
           <Link href="/contact" className="btn btn-primary hidden sm:inline-flex">
-            {t.nav.bookDemo}
+            {t.nav.contactUs}
           </Link>
           <button
             type="button"

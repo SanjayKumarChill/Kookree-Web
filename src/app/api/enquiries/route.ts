@@ -48,11 +48,16 @@ export async function POST(request: Request) {
 
   const name = body.name?.trim() ?? "";
   const email = body.email?.trim() ?? "";
-  const message = body.message?.trim() ?? body.useCase?.trim() ?? "";
-  const kind = body.kind === "demo" || body.kind === "careers" ? body.kind : "contact";
+  const company = body.company?.trim() ?? "";
+  const message = body.message?.trim() ?? "";
+  const kind = body.kind === "careers" ? "careers" : "contact";
 
-  if (!name || !validEmail(email) || message.length < 8) {
-    return NextResponse.json({ error: "Please check your name, email, and message." }, { status: 400 });
+  if (body.kind === "demo") {
+    return NextResponse.json({ error: "Please check your name, email, organisation, and message." }, { status: 400 });
+  }
+
+  if (!name || !validEmail(email) || !company || message.length < 8) {
+    return NextResponse.json({ error: "Please check your name, email, organisation, and message." }, { status: 400 });
   }
 
   const turnstileOk = await verifyTurnstile(body.turnstileToken, ip);
@@ -67,7 +72,7 @@ export async function POST(request: Request) {
       kind,
       name,
       email,
-      company: body.company?.trim() ?? "",
+      company,
       phone: body.phone?.trim() ?? "",
       message,
       payload: body,
@@ -86,12 +91,12 @@ export async function POST(request: Request) {
         from: process.env.RESEND_FROM_EMAIL?.trim() || "Kookree Website <noreply@kookree.ai>",
         to: settings.notifyEmail,
         replyTo: email,
-        subject: kind === "demo" ? `Demo request from ${name}` : `Website enquiry from ${name}`,
+        subject: `Website enquiry from ${name}`,
         text: [
           `Type: ${kind}`,
           `Name: ${name}`,
           `Email: ${email}`,
-          `Company: ${body.company ?? ""}`,
+          `Company: ${company}`,
           `Phone: ${body.phone ?? ""}`,
           "",
           message,

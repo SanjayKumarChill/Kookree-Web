@@ -93,7 +93,7 @@ function previewFallback(): PreviewState {
     enquiries: [
       {
         id: "sample-1",
-        kind: "demo",
+        kind: "contact",
         name: "Sample enquiry",
         email: "visitor@example.com",
         company: "Example organisation",
@@ -546,7 +546,6 @@ export async function loadSettings(): Promise<SiteSettings> {
     phoneHref: fallbackSettings.phoneHref,
     address: data.address,
     linkedinUrl: data.linkedin_url,
-    bookingUrl: data.booking_url ?? "",
     notifyEmail: data.notify_email,
     metrics: Array.isArray(data.metrics) ? data.metrics : fallbackSettings.metrics,
     addressZh: data.address_zh ?? "",
@@ -569,7 +568,6 @@ export async function saveSettings(settings: SiteSettings) {
       phone: settings.phone,
       address: settings.address,
       linkedin_url: settings.linkedinUrl,
-      booking_url: settings.bookingUrl,
       notify_email: settings.notifyEmail,
       metrics: settings.metrics,
       address_zh: settings.addressZh,

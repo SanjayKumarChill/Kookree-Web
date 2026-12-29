@@ -13,9 +13,9 @@ export function HomeHeroCopy() {
       <p className="mt-5 max-w-2xl text-base leading-7 text-white/72 sm:text-lg">{t.home.body}</p>
       <div className="mt-7 flex flex-wrap gap-3">
         <Link href="/contact" className="btn btn-primary">
-          {t.home.book}
+          {t.home.contact}
         </Link>
-        <Link href="/#demo" className="btn btn-ghost">
+        <Link href="/#illustration" className="btn btn-ghost">
           {t.home.tryDemo}
         </Link>
       </div>

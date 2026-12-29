@@ -5,7 +5,7 @@ This guide is for the person who updates the public website. You do not need to 
 ## Sign in
 
 1. Open the website address and add `/admin` at the end. For example: `https://kookree.vercel.app/admin`.
-2. Enter the username or email you were given, plus the password. A plain username such as `demos` is enough.
+2. Enter the username or email you were given, plus the password. A plain username such as `editor` is enough.
 3. You will see the admin home page.
 
 If you forget the password, ask the person who set up the website to send a reset from the login system.
@@ -20,8 +20,8 @@ To add a username-style admin, create the user `<name>@admin.kookree.local` in S
 - **Stories** — public milestones shown on the Customers page.
 - **Jobs** — openings shown on the Careers page.
 - **Team** — names, roles, photos, and short bios on the Company page.
-- **Enquiries** — demo requests and messages sent from the website.
-- **Settings** — contact email, phone, address, LinkedIn, booking link, notification email, and homepage figures.
+- **Enquiries** — messages sent from the website contact form. Earlier records stay in the inbox.
+- **Settings** — contact email, phone, address, LinkedIn, notification email, and homepage figures.
 
 ## Add or edit something
 
@@ -68,4 +68,4 @@ Read the red message on the page. Common causes are a missing title, a lost inte
 
 ## What not to change
 
-Do not publish customer details, figures, or quotations that Kookree has not already made public or been authorised to share.
+Do not publish customer details, figures, job openings, articles, or quotations that Kookree has not already made public or been authorised to share. A challenge win is not the same as a completed customer deployment.

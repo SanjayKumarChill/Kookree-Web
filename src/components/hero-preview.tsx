@@ -11,6 +11,7 @@ export function HeroPreview() {
   const [typed, setTyped] = useState("");
   const [ready, setReady] = useState(false);
   const results = searchClips(query, locale);
+  const match = results[0];
 
   useEffect(() => {
     let index = 0;
@@ -27,21 +28,37 @@ export function HeroPreview() {
     return () => window.clearInterval(timer);
   }, [query]);
 
+  const cameras = [
+    { scene: "gate" as const, label: t.preview.cameras.gate, id: "CAM-11" },
+    { scene: "entrance" as const, label: t.preview.cameras.entry, id: "CAM-04" },
+    { scene: "warehouse" as const, label: t.preview.cameras.lane, id: "CAM-07" },
+    { scene: "counter" as const, label: t.preview.cameras.desk, id: "CAM-02" },
+  ];
+
   return (
     <div className="card-dark overflow-hidden rounded-[28px]">
       <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
-        <div className="flex items-center gap-2 text-xs text-white/70">
-          <span className="live-dot" />
-          {t.preview.live}
-        </div>
+        <div className="text-xs font-semibold uppercase tracking-[0.14em] text-bird">{t.preview.live}</div>
         <div className="font-mono text-[11px] text-white/45">{t.preview.site}</div>
       </div>
       <div className="grid gap-4 p-4 lg:grid-cols-[1.15fr_0.85fr]">
         <div className="grid grid-cols-2 gap-2">
-          <CameraScene scene="gate" highlight label={t.preview.cameras.gate} />
-          <CameraScene scene="entrance" label={t.preview.cameras.entry} />
-          <CameraScene scene="warehouse" label={t.preview.cameras.lane} />
-          <CameraScene scene="counter" label={t.preview.cameras.desk} />
+          {cameras.map((camera) => {
+            const matched = ready && match?.camera === camera.id;
+            return (
+              <div
+                key={camera.id}
+                className={`relative rounded-xl p-1 transition ${matched ? "bg-bird/15 ring-2 ring-bird" : ready ? "opacity-40" : ""}`}
+              >
+                <CameraScene scene={camera.scene} highlight={matched} label={camera.label} />
+                {matched ? (
+                  <span className="absolute right-3 top-3 rounded-full bg-bird px-2.5 py-1 text-xs font-semibold text-ink">
+                    {t.preview.match}: {camera.id}
+                  </span>
+                ) : null}
+              </div>
+            );
+          })}
         </div>
         <div className="rounded-2xl border border-white/10 bg-black/25 p-4">
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/45">{t.preview.search}</p>
@@ -50,23 +67,17 @@ export function HeroPreview() {
             <span className="ml-0.5 inline-block h-4 w-px animate-pulse bg-bird align-middle" />
           </div>
           <div className="mt-4 space-y-2">
-            {(ready ? results : []).map((clip) => (
-              <div key={clip.id} className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-sm font-medium text-white">{clip.title}</p>
-                    <p className="mt-1 font-mono text-[11px] text-white/50">
-                      {clip.camera} · {clip.timestamp}
-                    </p>
-                  </div>
-                  <span className="rounded-full bg-bird/15 px-2 py-1 text-xs font-semibold text-bird">
-                    {clip.confidence}%
-                  </span>
-                </div>
+            {ready && match ? (
+              <div className="rounded-xl border border-bird/40 bg-bird/10 p-3">
+                <p className="text-sm font-medium text-white">{match.title}</p>
+                <p className="mt-1 font-mono text-[11px] text-white/70">
+                  {t.preview.match}: {match.camera} · {match.location} · {match.timestamp}
+                </p>
               </div>
-            ))}
+            ) : null}
             {!ready ? <p className="text-sm text-white/45">{t.preview.scanning}</p> : null}
           </div>
+          <p className="mt-4 text-xs leading-5 text-white/55">{t.preview.caption}</p>
         </div>
       </div>
     </div>

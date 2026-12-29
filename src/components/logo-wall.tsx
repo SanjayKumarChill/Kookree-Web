@@ -45,7 +45,6 @@ export function LogoWall({ organisations = fallbackOrganisations }: { organisati
             </span>
             <span className="logo-card-meta mt-3">
               <span className="block font-display text-sm font-semibold tracking-[-0.02em] text-charcoal">{org.name}</span>
-              <span className="mt-1 block text-xs text-muted">{org.sector}</span>
             </span>
           </Link>
         ))}

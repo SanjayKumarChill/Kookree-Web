@@ -92,7 +92,7 @@ export function SiteFooter({
       <div className="border-t border-white/10">
         <div className="container-site flex flex-col gap-3 py-5 text-sm text-white/55 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © 2022–2026 {company.name}. {t.footer.rights}
+            © 2024 - 2026 {company.name}. {t.footer.rights}
           </p>
           <div className="flex flex-wrap gap-4">
             <Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-white">

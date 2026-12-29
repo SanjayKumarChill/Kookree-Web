@@ -20,10 +20,10 @@ export default function OpenGraphImage() {
       >
         <div style={{ color: "#f5c518", fontSize: 28, letterSpacing: 4 }}>KOOKREE SENSEMAKER</div>
         <div style={{ fontSize: 64, fontWeight: 700, marginTop: 24, lineHeight: 1.1 }}>
-          Find the moment. Understand the scene.
+          Search and analyse video with your words.
         </div>
         <div style={{ fontSize: 28, marginTop: 24, color: "#d7d2c6" }}>
-          Vision-language video intelligence, built in Singapore.
+          No presets. No limits.
         </div>
       </div>
     ),

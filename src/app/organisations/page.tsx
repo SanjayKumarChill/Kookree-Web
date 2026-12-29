@@ -19,7 +19,7 @@ export default async function OrganisationsPage() {
   return (
     <>
       <PageHero eyebrow={t.organisations.eyebrow} title={t.organisations.title} lede={t.organisations.lede} />
-      <OrganisationsShowcase organisations={organisations} />
+      {organisations.length > 0 ? <OrganisationsShowcase organisations={organisations} /> : null}
     </>
   );
 }

@@ -105,8 +105,10 @@ export function CameraScene({
           <>
             <path d="M40 118 120 40h80l80 78" fill="#2a303a" />
             <rect x="148" y="52" width="24" height="66" fill="#1a1e26" />
-            <Person x={168} y={112} fill="#d7c4aa" />
-            <rect x="148" y="78" width="40" height="52" rx="3" fill="none" stroke={palette.accent} strokeWidth="1.6" />
+            <ellipse cx="168" cy="128" rx="34" ry="8" fill="#cbb79f" />
+            <circle cx="142" cy="122" r="5" fill="#d7c4aa" />
+            <rect x="136" y="116" width="58" height="16" rx="6" fill="#d7c4aa" />
+            <rect x="128" y="108" width="78" height="32" rx="3" fill="none" stroke={palette.accent} strokeWidth="1.6" />
           </>
         ) : null}
         {scene === "dock" ? (
@@ -122,7 +124,12 @@ export function CameraScene({
           {label ?? scene.toUpperCase()}
         </text>
       </svg>
-      {highlight ? <div className="pointer-events-none absolute inset-x-0 top-0 h-16 scanline" /> : null}
+      {highlight ? (
+        <>
+          <div className="pointer-events-none absolute inset-0 rounded-xl ring-4 ring-bird" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-16 scanline" />
+        </>
+      ) : null}
     </div>
   );
 }

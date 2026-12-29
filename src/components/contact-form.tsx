@@ -29,7 +29,7 @@ export function ContactForm({ contactEmail }: { contactEmail: string }) {
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
-    if (!name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || message.trim().length < 8) {
+    if (!name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !company.trim() || message.trim().length < 8) {
       setStatus("error");
       setError(t.message.error);
       return;

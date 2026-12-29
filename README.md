@@ -1,6 +1,6 @@
 # Kookree
 
-Marketing and product website for Kookree Pte Ltd and the Sensemaker vision-language platform.
+Marketing website for Kookree Pte Ltd and Sensemaker. Public copy is limited to claims that can be checked against kookree.ai or another public source. See `docs/SOURCES.md`.
 
 The public site works without a database. If Supabase is not connected, pages use the built-in content already on the site. After Supabase is connected and seeded, public pages read published content from the database and refresh about once a minute.
 
@@ -38,15 +38,17 @@ In the Supabase SQL editor:
 3. Paste and run `supabase/migrations/202612270001_zh_fields.sql`.
 4. Paste and run `supabase/seed-zh.sql`.
 
-The seed loads the current organisations, logos, team, blog posts, public stories, jobs, and contact details:
+The seed loads organisations and logos shown on kookree.ai, the team titles published on kookree.ai/company, sourced public stories, and contact details. Sample blog posts and sample job openings are stored as drafts.
 
-- Kelvin Kok, CEO
-- Burhan Ul Tayyab, Co-Founder
-- Nicholas Chua, Co-Founder
+- Kelvin Kok, Co-founder
+- Burhan Ul Tayyab, Co-founder
+- Nicholas Chua, Co-founder
 - Edward Goh, Business Development
 - enquiry@kookree.ai
 - +65 8833 3210
 - 01-70, 81 Ayer Rajah Crescent, Singapore 139967
+
+If the database was already seeded, run `supabase/verified-content.sql` once. It updates English and Chinese rows, sets the sample posts, sample jobs, and the unpublished operational-pilots story to draft, and clears the unused booking link. It does not change enquiries or admins.
 
 The migration also creates a public `media` storage bucket for logos, photos, and cover images.
 
@@ -112,11 +114,11 @@ Until Supabase keys are added, `/admin` opens a preview of the same screens so t
 ## Public pages
 
 - `/` homepage
-- `/platform`, `/solutions`, `/technology`, `/security`
+- `/platform`
 - `/customers`, `/organisations`
 - `/blog`, `/blog/[slug]`
 - `/careers`, `/company`, `/contact`
 - `/privacy`, `/terms`
 - `/admin` website admin
 
-`/resources` redirects to `/blog`.
+`/resources` redirects to `/blog`. `/solutions`, `/technology`, and `/security` redirect to `/platform`.

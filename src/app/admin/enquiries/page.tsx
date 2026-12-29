@@ -20,7 +20,7 @@ export default function AdminEnquiriesPage() {
     <div className="space-y-5">
       <div>
         <h1 className="font-display text-4xl font-semibold tracking-[-0.04em]">Enquiries</h1>
-        <p className="mt-2 text-sm text-muted">Demo requests, contact messages, and career notes sent from the website.</p>
+        <p className="mt-2 text-sm text-muted">Contact messages sent from the website. Earlier records stay in this inbox.</p>
       </div>
       <NoticeBanner notice={notice} />
       <div className="space-y-3">
@@ -72,7 +72,7 @@ export default function AdminEnquiriesPage() {
 }
 
 function labelKind(kind: string) {
-  if (kind === "demo") return "Demo request";
+  if (kind === "demo") return "Earlier demo request";
   if (kind === "careers") return "Careers";
   return "Contact message";
 }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useI18n } from "@/components/locale-provider";
 
-export function CtaBanner({ title, body }: { title?: string; body?: string }) {
+export function CtaBanner({ title, body, showIllustration = true }: { title?: string; body?: string; showIllustration?: boolean }) {
   const { t } = useI18n();
 
   return (
@@ -17,11 +17,13 @@ export function CtaBanner({ title, body }: { title?: string; body?: string }) {
           </div>
           <div className="flex flex-wrap gap-3 lg:justify-end">
             <Link href="/contact" className="btn btn-primary">
-              {t.cta.book}
+              {t.cta.contact}
             </Link>
-            <Link href="/#demo" className="btn btn-ghost">
-              {t.cta.tryDemo}
-            </Link>
+            {showIllustration ? (
+              <Link href="/#illustration" className="btn btn-ghost">
+                {t.cta.tryDemo}
+              </Link>
+            ) : null}
           </div>
         </div>
       </div>

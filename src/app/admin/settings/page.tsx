@@ -42,7 +42,6 @@ export default function AdminSettingsPage() {
           <Field label="Chinese address" hint="Optional. Shown on the Chinese contact page and footer." value={settings.addressZh ?? ""} onChange={(addressZh) => setSettings({ ...settings, addressZh })} />
         )}
         <Field label="LinkedIn link" hint="Full web address of the company LinkedIn page." value={settings.linkedinUrl} onChange={(linkedinUrl) => setSettings({ ...settings, linkedinUrl })} />
-        <Field label="Booking link" hint="Optional. Paste a Calendly or similar booking page. Leave blank to use the demo form only." value={settings.bookingUrl} onChange={(bookingUrl) => setSettings({ ...settings, bookingUrl })} />
         <Field label="Notification email" hint="New website enquiries are emailed to this address when email sending is connected." value={settings.notifyEmail} onChange={(notifyEmail) => setSettings({ ...settings, notifyEmail })} />
         <div className="space-y-4">
           <h2 className="font-display text-2xl font-semibold">Homepage figures</h2>

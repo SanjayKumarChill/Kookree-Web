@@ -10,8 +10,8 @@ const cards = [
   { href: "/admin/stories", title: "Stories", body: "Edit public customer stories and milestones." },
   { href: "/admin/jobs", title: "Jobs", body: "Add or close job openings." },
   { href: "/admin/team", title: "Team", body: "Update names, roles, photos, and short bios." },
-  { href: "/admin/enquiries", title: "Enquiries", body: "Read demo and contact requests, then mark them as handled." },
-  { href: "/admin/settings", title: "Settings", body: "Change contact details, booking link, and headline figures." },
+  { href: "/admin/enquiries", title: "Enquiries", body: "Read contact messages, then mark them as handled." },
+  { href: "/admin/settings", title: "Settings", body: "Change contact details and headline figures." },
 ];
 
 export default function AdminHomePage() {

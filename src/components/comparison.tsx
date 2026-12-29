@@ -6,7 +6,7 @@ export function Comparison() {
   const { t } = useI18n();
 
   return (
-    <div className="min-w-[720px] overflow-hidden rounded-[28px] border border-black/10 bg-white">
+    <div className="min-w-[560px] overflow-hidden rounded-[28px] border border-black/10 bg-white">
       <div className="grid grid-cols-[1.1fr_1fr_1fr] border-b border-black/10 bg-paper-2 text-sm font-semibold">
         <div className="px-4 py-4">{t.compare.question}</div>
         <div className="px-4 py-4">{t.compare.legacy}</div>

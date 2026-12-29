@@ -39,24 +39,26 @@ export default async function CompanyPage() {
         </div>
       </section>
 
-      <section id="team" className="scroll-mt-28 bg-paper-2 py-16">
-        <div className="container-site">
-          <h2 className="font-display text-3xl font-semibold tracking-[-0.03em]">{t.company.leadership}</h2>
-          <div className="mt-8 grid gap-4 md:grid-cols-2">
-            {team.map((person) => (
-              <article key={person.id} className="card-light rounded-[24px] p-6">
-                {person.photoUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={person.photoUrl} alt={`${person.name}, ${person.role}`} className="mb-4 h-20 w-20 rounded-full object-cover" />
-                ) : null}
-                <h3 className="font-display text-xl font-semibold">{person.name}</h3>
-                <p className="mt-1 text-sm font-medium text-periwinkle">{person.role}</p>
-                <p className="mt-3 text-sm leading-6 text-muted">{person.bio}</p>
-              </article>
-            ))}
+      {team.length > 0 ? (
+        <section id="team" className="scroll-mt-28 bg-paper-2 py-16">
+          <div className="container-site">
+            <h2 className="font-display text-3xl font-semibold tracking-[-0.03em]">{t.company.leadership}</h2>
+            <div className="mt-8 grid gap-4 md:grid-cols-2">
+              {team.map((person) => (
+                <article key={person.id} className="card-light rounded-[24px] p-6">
+                  {person.photoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={person.photoUrl} alt={`${person.name}, ${person.role}`} className="mb-4 h-20 w-20 rounded-full object-cover" />
+                  ) : null}
+                  <h3 className="font-display text-xl font-semibold">{person.name}</h3>
+                  <p className="mt-1 text-sm font-medium text-periwinkle">{person.role}</p>
+                  {person.bio ? <p className="mt-3 text-sm leading-6 text-muted">{person.bio}</p> : null}
+                </article>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      ) : null}
 
       <section className="bg-paper py-16">
         <div className="container-site">

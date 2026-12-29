@@ -8,6 +8,7 @@ import { localizedMetadata } from "@/lib/page-meta";
 import { sanitizeHtml } from "@/lib/sanitize";
 import { getMessages } from "@/messages";
 
+export const dynamic = "force-dynamic";
 export const revalidate = 60;
 
 type Props = { params: Promise<{ slug: string }> };

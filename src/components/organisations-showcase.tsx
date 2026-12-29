@@ -133,36 +133,33 @@ export function OrganisationsShowcase({ organisations = fallbackOrganisations }:
                       {String(index + 1).padStart(2, "0")} / {String(organisations.length).padStart(2, "0")}
                     </p>
                   </div>
-                  <p
-                    className={`mt-5 inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
-                      index % 2 === 0 ? "bg-paper-2 text-charcoal" : "bg-white/10 text-white/80"
-                    }`}
-                  >
-                    {org.sector}
-                  </p>
-                  <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.03em]">{org.name}</h2>
-                  <p className={`mt-4 max-w-3xl text-sm leading-7 sm:text-base ${index % 2 === 0 ? "text-muted" : "text-white/72"}`}>
-                    {org.paragraph}
-                  </p>
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    {org.capabilities.map((capability) => (
-                      <span
-                        key={capability}
-                        className={`rounded-full px-3 py-1.5 text-xs font-medium ${
-                          index % 2 === 0 ? "bg-paper text-charcoal" : "bg-white/8 text-white/80"
-                        }`}
-                      >
-                        {capability}
-                      </span>
-                    ))}
-                  </div>
+                  <h2 className="mt-5 font-display text-3xl font-semibold tracking-[-0.03em]">{org.name}</h2>
+                  {org.paragraph ? (
+                    <p className={`mt-4 max-w-3xl text-sm leading-7 sm:text-base ${index % 2 === 0 ? "text-muted" : "text-white/72"}`}>
+                      {org.paragraph}
+                    </p>
+                  ) : null}
+                  {org.capabilities.length > 0 ? (
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      {org.capabilities.map((capability) => (
+                        <span
+                          key={capability}
+                          className={`rounded-full px-3 py-1.5 text-xs font-medium ${
+                            index % 2 === 0 ? "bg-paper text-charcoal" : "bg-white/8 text-white/80"
+                          }`}
+                        >
+                          {capability}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
                 </article>
               </motion.section>
             ))}
           </div>
           <div className="mt-10 flex flex-wrap gap-3">
             <Link href="/contact" className="btn btn-dark">
-              {t.organisations.book}
+              {t.organisations.contact}
             </Link>
             <Link href="/customers" className="btn btn-outline">
               {t.organisations.milestones}

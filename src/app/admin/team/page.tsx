@@ -69,7 +69,7 @@ export default function AdminTeamPage() {
             <Field label="Name" hint="Full name as it should appear on the website." value={editing.name} onChange={(name) => setEditing({ ...editing, name })} />
             {lang === "en" ? (
               <>
-            <Field label="Role" hint="For example CEO or Co-Founder." value={editing.role} onChange={(role) => setEditing({ ...editing, role })} />
+            <Field label="Role" hint="Use a title Kookree has published, such as Co-founder." value={editing.role} onChange={(role) => setEditing({ ...editing, role })} />
             <label className="block text-sm font-semibold">
               Short bio
               <span className="mt-1 block text-sm font-normal text-muted">Two or three sentences is enough.</span>
