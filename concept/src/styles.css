@@ -96,6 +96,17 @@ button, a { -webkit-tap-highlight-color: transparent; }
   max-width: 920px;
   pointer-events: none;
 }
+.copy::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -28px;
+  right: -40px;
+  top: -36px;
+  bottom: -28px;
+  background: linear-gradient(90deg, rgba(7, 8, 11, 0.88), rgba(7, 8, 11, 0.42) 58%, rgba(7, 8, 11, 0));
+  pointer-events: none;
+}
 .copy h1, .static-hero h1, .close h2, .static-steps h2 {
   font-family: Anton, Impact, sans-serif;
   font-weight: 400;

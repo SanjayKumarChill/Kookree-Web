@@ -14,14 +14,13 @@ type ProgressRef = { current: number };
 const KEYS: { t: number; pos: [number, number, number]; look: [number, number, number] }[] = [
   { t: 0, pos: [16, 12, 18], look: [0.2, 2.2, 0] },
   { t: 0.14, pos: [11, 9.4, 12.4], look: [2.2, 2.6, -0.6] },
-  { t: 0.24, pos: [6.4, 7.4, 4.6], look: [3.2, 3.3, -1.4] },
-  { t: 0.32, pos: [3.2, 3.5, 2.1], look: [3.2, 2.7, -1.1] },
-  { t: 0.4, pos: [3.2, 2.45, 3.15], look: [3.2, 2.45, -0.7] },
-  { t: 0.5, pos: [6.8, 2.8, -2.2], look: [3.15, 1.15, -6.3] },
-  { t: 0.64, pos: [0, 2.55, 12.2], look: [0, 2.3, 2.2] },
+  { t: 0.24, pos: [6.2, 5.4, 5.4], look: [3.2, 3.0, -1.2] },
+  { t: 0.34, pos: [3.2, 2.55, 4.45], look: [3.2, 2.45, -0.7] },
+  { t: 0.52, pos: [3.2, 2.55, 4.45], look: [3.2, 2.45, -0.7] },
+  { t: 0.58, pos: [5.6, 2.35, -2.4], look: [3.15, 1.35, -6.4] },
+  { t: 0.66, pos: [0, 2.55, 12.2], look: [0, 2.3, 2.2] },
   { t: 0.8, pos: [2.4, 3.2, 11.4], look: [2.8, 3.0, 4.5] },
-  { t: 0.92, pos: [9, 7.4, 13], look: [0.4, 1.8, 0] },
-  { t: 1, pos: [13, 10, 16], look: [0.2, 1.6, 0] },
+  { t: 1, pos: [2.4, 3.2, 11.4], look: [2.8, 3.0, 4.5] },
 ];
 
 function lerp(a: number, b: number, t: number) {
@@ -53,14 +52,15 @@ function sampleCamera(progress: number, mobile: boolean) {
     pos[1] += 1.4;
     pos[2] += 2.2;
   }
-  if (mobile && p >= 0.34 && p < 0.46) {
-    pos[2] += 3.6;
+  if (mobile && p >= 0.32 && p < 0.54) {
+    pos[2] += 2.8;
+    pos[1] += 0.15;
   }
   if (mobile && p >= 0.56 && p < 0.74) {
     pos[2] += 3.7;
     pos[1] += 0.45;
   }
-  if (mobile && p >= 0.74 && p < 0.9) {
+  if (mobile && p >= 0.74) {
     pos[0] = 0;
     pos[1] = 3.4;
     pos[2] = 12.4;
@@ -184,7 +184,7 @@ function Facility({ mobile, progress }: { mobile: boolean; progress: ProgressRef
   useFrame(() => {
     if (!group.current) return;
     const p = progress.current;
-    group.current.visible = p < 0.36 || (p >= 0.45 && p < 0.56) || p > 0.9;
+    group.current.visible = p < 0.33 || (p >= 0.44 && p < 0.6);
   });
   return (
     <group ref={group}>
@@ -246,7 +246,7 @@ function Detection({ progress }: { progress: ProgressRef }) {
   useEffect(() => () => label.dispose(), [label]);
   useFrame(() => {
     if (!group.current) return;
-    const show = range(progress.current, 0.44, 0.52) * (1 - range(progress.current, 0.56, 0.62));
+    const show = range(progress.current, 0.46, 0.54) * (1 - range(progress.current, 0.58, 0.64));
     group.current.visible = show > 0.02;
     group.current.scale.setScalar(0.9 + show * 0.1);
     group.current.traverse((obj) => {
@@ -263,8 +263,8 @@ function Detection({ progress }: { progress: ProgressRef }) {
         <boxGeometry args={[0.85, 2.15, 0.7]} />
         <meshBasicMaterial color="#f5c518" wireframe transparent opacity={0} />
       </mesh>
-      <mesh position={[0, 2.45, 0]}>
-        <planeGeometry args={[2.3, 0.52]} />
+      <mesh position={[0, 2.72, 0]}>
+        <planeGeometry args={[3.3, 0.74]} />
         <meshBasicMaterial map={label} transparent opacity={0} toneMapped={false} side={THREE.DoubleSide} />
       </mesh>
     </group>
@@ -273,23 +273,38 @@ function Detection({ progress }: { progress: ProgressRef }) {
 
 function FeedPlane({ progress, texture, mobile }: { progress: ProgressRef; texture: THREE.Texture; mobile: boolean }) {
   const mesh = useRef<THREE.Mesh>(null);
+  const backing = useRef<THREE.Mesh>(null);
   useFrame(() => {
-    if (!mesh.current) return;
-    const appear = range(progress.current, 0.28, 0.36);
-    const peel = range(progress.current, 0.44, 0.54);
-    const hide = range(progress.current, 0.54, 0.6);
-    mesh.current.visible = appear > 0.01 && hide < 0.98;
-    const material = mesh.current.material as THREE.MeshBasicMaterial;
-    material.opacity = appear * (1 - hide);
-    mesh.current.rotation.x = -peel * 1.25;
-    mesh.current.position.set(3.2, 2.45 + peel * 1.7, -0.7 - peel * 0.8);
-    mesh.current.scale.setScalar(mobile ? 0.66 : 1);
+    const appear = range(progress.current, 0.26, 0.34);
+    const peel = range(progress.current, 0.42, 0.52);
+    const hide = range(progress.current, 0.52, 0.58);
+    const scale = mobile ? 0.72 : 1;
+    if (mesh.current) {
+      mesh.current.visible = appear > 0.01 && hide < 0.98;
+      const material = mesh.current.material as THREE.MeshBasicMaterial;
+      material.opacity = appear * (1 - hide);
+      mesh.current.rotation.x = -peel * 1.15;
+      mesh.current.position.set(3.2, 2.45 + peel * 2.15, -0.7 + peel * 0.35);
+      mesh.current.scale.setScalar(scale);
+    }
+    if (backing.current) {
+      backing.current.visible = appear > 0.2 && peel < 0.08;
+      const material = backing.current.material as THREE.MeshBasicMaterial;
+      material.opacity = appear * (1 - range(progress.current, 0.42, 0.46));
+      backing.current.scale.setScalar(scale);
+    }
   });
   return (
-    <mesh ref={mesh} position={[3.2, 2.45, -0.7]} visible={false} scale={mobile ? 0.66 : 1}>
-      <planeGeometry args={[4.4, 2.75]} />
-      <meshBasicMaterial map={texture} transparent opacity={0} side={THREE.DoubleSide} toneMapped={false} />
-    </mesh>
+    <group>
+      <mesh ref={backing} position={[3.2, 2.45, -0.78]} visible={false} scale={mobile ? 0.72 : 1}>
+        <planeGeometry args={[4.7, 3.05]} />
+        <meshBasicMaterial color="#0b1016" transparent opacity={0} toneMapped={false} />
+      </mesh>
+      <mesh ref={mesh} position={[3.2, 2.45, -0.7]} visible={false} scale={mobile ? 0.72 : 1}>
+        <planeGeometry args={[4.4, 2.75]} />
+        <meshBasicMaterial map={texture} transparent opacity={0} side={THREE.DoubleSide} toneMapped={false} />
+      </mesh>
+    </group>
   );
 }
 
@@ -359,7 +374,7 @@ function AlertProps({ progress, mobile }: { progress: ProgressRef; mobile: boole
   );
   useFrame((state) => {
     if (!group.current) return;
-    const show = range(progress.current, 0.77, 0.84) * (1 - range(progress.current, 0.9, 0.96));
+    const show = range(progress.current, 0.74, 0.82) * (1 - range(progress.current, 0.9, 0.96));
     group.current.visible = show > 0.02;
     const baseY = mobile ? 1.9 : 1.35;
     group.current.position.y = baseY - (1 - show) * 0.8;
@@ -400,8 +415,8 @@ function Rig({ progress, mobile }: { progress: ProgressRef; mobile: boolean }) {
   const look = useMemo(() => new THREE.Vector3(), []);
   useFrame(() => {
     const sample = sampleCamera(progress.current, mobile);
-    camera.position.lerp(new THREE.Vector3(...sample.pos), 0.18);
-    look.lerp(new THREE.Vector3(...sample.look), 0.18);
+    camera.position.lerp(new THREE.Vector3(...sample.pos), 0.28);
+    look.lerp(new THREE.Vector3(...sample.look), 0.28);
     camera.lookAt(look);
   });
   return null;
