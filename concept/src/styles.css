@@ -92,7 +92,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   z-index: 2;
   left: 20px;
   right: 20px;
-  bottom: 28px;
+  bottom: 36px;
   max-width: 920px;
   pointer-events: none;
 }

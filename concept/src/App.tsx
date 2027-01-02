@@ -152,7 +152,9 @@ export default function App() {
         setProgressView(next);
         const close = document.getElementById("contact");
         const top = close ? close.getBoundingClientRect().top : window.innerHeight;
-        setFade(Math.min(1, Math.max(0, top / window.innerHeight)));
+        const fadeStart = window.innerHeight * 0.92;
+        const fadeEnd = window.innerHeight * 0.42;
+        setFade(Math.min(1, Math.max(0, (top - fadeEnd) / (fadeStart - fadeEnd))));
         setOverClose(top < 88);
       });
     };

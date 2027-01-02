@@ -57,8 +57,8 @@ function sampleCamera(progress: number, mobile: boolean) {
     pos[2] += 3.1;
   }
   if (mobile && p >= 0.56 && p < 0.74) {
-    pos[2] += 3.4;
-    pos[1] += 0.4;
+    pos[2] += 4.6;
+    pos[1] += 0.55;
   }
   if (mobile && p >= 0.74 && p < 0.9) {
     pos[0] = 0;
@@ -309,7 +309,7 @@ function FeedWall({ progress, mobile }: { progress: ProgressRef; mobile: boolean
 
   useFrame(() => {
     if (!group.current) return;
-    const show = range(progress.current, 0.56, 0.62) * (1 - range(progress.current, 0.72, 0.78));
+    const show = range(progress.current, 0.56, 0.62) * (1 - range(progress.current, 0.68, 0.73));
     group.current.visible = show > 0.02;
     group.current.position.z = 2.2 + (1 - show) * 1.6;
     group.current.children.forEach((child, index) => {
@@ -325,15 +325,15 @@ function FeedWall({ progress, mobile }: { progress: ProgressRef; mobile: boolean
   });
 
   const spread = mobile ? 0.7 : 1;
-  const size: [number, number] = mobile ? [2.05, 1.28] : [2.85, 1.78];
+  const size: [number, number] = mobile ? [1.72, 1.08] : [2.85, 1.78];
 
   return (
-    <group ref={group} position={[0, 0.15, 2.2]} visible={false}>
+    <group ref={group} position={[0, mobile ? 0.35 : 0.55, 2.2]} visible={false}>
       {WALL.map((feed, index) => {
         const col = index % 2;
         const row = Math.floor(index / 2);
         const position: [number, number, number] = mobile
-          ? [(col - 0.5) * 2.25, 3.7 - row * 1.42, 0]
+          ? [(col - 0.5) * 1.92, 3.85 - row * 1.22, 0]
           : [feed.x * spread, feed.y, 0];
         return (
           <mesh key={feed.kind + feed.x} position={position}>
@@ -359,7 +359,7 @@ function AlertProps({ progress, mobile }: { progress: ProgressRef; mobile: boole
   );
   useFrame((state) => {
     if (!group.current) return;
-    const show = range(progress.current, 0.76, 0.84) * (1 - range(progress.current, 0.9, 0.96));
+    const show = range(progress.current, 0.77, 0.84) * (1 - range(progress.current, 0.9, 0.96));
     group.current.visible = show > 0.02;
     const baseY = mobile ? 1.9 : 1.35;
     group.current.position.y = baseY - (1 - show) * 0.8;
@@ -375,19 +375,19 @@ function AlertProps({ progress, mobile }: { progress: ProgressRef; mobile: boole
   const scale = mobile ? 0.78 : 1;
   return (
     <group ref={group} position={[0, mobile ? 1.9 : 1.35, 4.5]} visible={false} scale={scale}>
-      <mesh position={mobile ? [0, 2.7, 0] : [1.9, 1.85, 0]} rotation={[0, mobile ? 0 : 0.08, 0]}>
+      <mesh position={mobile ? [0, 3.2, 0] : [1.9, 1.85, 0]} rotation={[0, mobile ? 0 : 0.08, 0]}>
         <boxGeometry args={[1.2, 2.35, 0.1]} />
         <meshStandardMaterial color="#151b24" metalness={0.4} roughness={0.3} />
       </mesh>
-      <mesh position={mobile ? [0, 2.7, 0.06] : [1.9, 1.85, 0.06]} rotation={[0, mobile ? 0 : 0.08, 0]}>
+      <mesh position={mobile ? [0, 3.2, 0.06] : [1.9, 1.85, 0.06]} rotation={[0, mobile ? 0 : 0.08, 0]}>
         <planeGeometry args={[1.05, 2.15]} />
         <meshBasicMaterial map={phone} transparent toneMapped={false} />
       </mesh>
-      <mesh position={mobile ? [0, 1.15, 0] : [4.15, 1.9, 0]} rotation={[0, mobile ? 0 : -0.1, 0]}>
+      <mesh position={mobile ? [0, 0.85, 0] : [4.15, 1.9, 0]} rotation={[0, mobile ? 0 : -0.1, 0]}>
         <boxGeometry args={[2.45, 1.58, 0.08]} />
         <meshStandardMaterial color="#f4f1ea" />
       </mesh>
-      <mesh position={mobile ? [0, 1.15, 0.05] : [4.15, 1.9, 0.05]} rotation={[0, mobile ? 0 : -0.1, 0]}>
+      <mesh position={mobile ? [0, 0.85, 0.05] : [4.15, 1.9, 0.05]} rotation={[0, mobile ? 0 : -0.1, 0]}>
         <planeGeometry args={[2.25, 1.42]} />
         <meshBasicMaterial map={email} transparent toneMapped={false} />
       </mesh>

@@ -94,8 +94,8 @@ export const chapters = [
     from: 0.88,
     to: 1.01,
     kicker: "Kookree",
-    title: "Organisations shown with Kookree.",
-    line: "Contact the team.",
+    title: "Contact us.",
+    line: "Organisations shown with Kookree.",
   },
 ] as const;
 
