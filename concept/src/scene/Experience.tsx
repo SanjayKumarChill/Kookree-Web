@@ -384,7 +384,7 @@ function AlertProps({ progress, mobile }: { progress: ProgressRef; mobile: boole
     if (!group.current) return;
     const show = range(progress.current, 0.81, 0.86);
     group.current.visible = show > 0.02;
-    const baseY = mobile ? 1.28 : 1.72;
+    const baseY = mobile ? 1.28 : 1.92;
     group.current.position.y = baseY - (1 - show) * 0.8;
     group.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.35) * 0.06;
     group.current.traverse((obj) => {
@@ -397,7 +397,7 @@ function AlertProps({ progress, mobile }: { progress: ProgressRef; mobile: boole
   });
   const scale = mobile ? 0.7 : 1.02;
   return (
-    <group ref={group} position={[0, mobile ? 1.28 : 1.72, 4.5]} visible={false} scale={scale}>
+    <group ref={group} position={[0, mobile ? 1.28 : 1.92, 4.5]} visible={false} scale={scale}>
       <mesh position={mobile ? [0, 4.98, 0] : [1.15, 1.96, 0]} rotation={[0, mobile ? 0 : 0.08, 0]} scale={mobile ? 1 : 0.58}>
         <boxGeometry args={[1.45, 2.85, 0.1]} />
         <meshStandardMaterial color="#8b95a3" metalness={0.45} roughness={0.28} />
