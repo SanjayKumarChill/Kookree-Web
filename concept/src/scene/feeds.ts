@@ -25,13 +25,13 @@ function paintPerson(
 
 function paintScene(ctx: CanvasRenderingContext2D, kind: FeedKind, w: number, h: number) {
   const sky = ctx.createLinearGradient(0, 0, 0, h);
-  sky.addColorStop(0, kind === "match" ? "#314456" : "#273544");
-  sky.addColorStop(1, "#1a2530");
+  sky.addColorStop(0, kind === "match" ? "#4a6278" : "#3d5164");
+  sky.addColorStop(1, "#2a3846");
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = "#4a5968";
+  ctx.fillStyle = "#6a7b8c";
   ctx.fillRect(0, h * 0.64, w, h * 0.36);
-  ctx.fillStyle = "#3b4856";
+  ctx.fillStyle = "#556575";
   ctx.fillRect(0, h * 0.64, w, 3);
 
   if (kind === "gate" || kind === "match") {
@@ -47,8 +47,8 @@ function paintScene(ctx: CanvasRenderingContext2D, kind: FeedKind, w: number, h:
       ctx.lineWidth = 5;
       ctx.strokeRect(w * 0.46, h * 0.38, 78, 108);
       ctx.fillStyle = "#f5c518";
-      ctx.font = "700 16px Manrope, sans-serif";
-      ctx.fillText("MAN WITH BACKPACK", w * 0.46, h * 0.36);
+      ctx.font = "700 22px Manrope, sans-serif";
+      ctx.fillText("MAN WITH BACKPACK", w * 0.42, h * 0.34);
     }
   } else if (kind === "lane") {
     ctx.strokeStyle = "#efe8dc";
@@ -90,16 +90,16 @@ function paintScene(ctx: CanvasRenderingContext2D, kind: FeedKind, w: number, h:
 
   ctx.fillStyle = "rgba(255,255,255,0.04)";
   for (let y = 0; y < h; y += 4) ctx.fillRect(0, y, w, 1);
-  ctx.fillStyle = "rgba(8,12,18,0.55)";
-  ctx.fillRect(0, 0, w, 36);
+  ctx.fillStyle = "rgba(8,12,18,0.62)";
+  ctx.fillRect(0, 0, w, 42);
   ctx.fillStyle = "#f5c518";
-  ctx.font = "700 16px Manrope, sans-serif";
-  ctx.fillText("SIMULATED", 16, 24);
+  ctx.font = "700 20px Manrope, sans-serif";
+  ctx.fillText("SIMULATED", 16, 28);
   if (kind === "match") {
     ctx.strokeStyle = "#f5c518";
     ctx.lineWidth = 10;
     ctx.strokeRect(6, 6, w - 12, h - 12);
-    ctx.fillText("MATCH", w - 86, 24);
+    ctx.fillText("MATCH", w - 98, 28);
   }
 }
 
@@ -139,9 +139,9 @@ export function makeLabelTexture(lines: string[], accent = false) {
     ctx.fillStyle = accent ? "rgba(245,197,24,0.94)" : "rgba(8,12,18,0.78)";
     ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = accent ? "#0b1220" : "#f4f1ea";
-    ctx.font = "700 28px Manrope, sans-serif";
-    lines.forEach((line, index) => ctx.fillText(line, 18, 40 + index * 34));
-  }, 512, 64 + lines.length * 36);
+    ctx.font = "700 36px Manrope, sans-serif";
+    lines.forEach((line, index) => ctx.fillText(line, 22, 48 + index * 42));
+  }, 640, 28 + lines.length * 46);
 }
 
 export function makeAlertTexture(kind: "phone" | "email") {
@@ -153,14 +153,14 @@ export function makeAlertTexture(kind: "phone" | "email") {
     ctx.fillStyle = "#f5c518";
     ctx.fillRect(0, 0, w, 22);
     ctx.fillStyle = kind === "phone" ? "#f5c518" : "#0b1220";
-    ctx.font = "700 32px Manrope, sans-serif";
-    ctx.fillText(kind === "phone" ? "PUSH" : "EMAIL", 36, 90);
-    ctx.font = "700 54px Anton, Impact, sans-serif";
-    ctx.fillText("MAN WITH", 36, 180);
-    ctx.fillText("BACKPACK", 36, 244);
-    ctx.font = "600 26px Manrope, sans-serif";
-    ctx.fillStyle = kind === "phone" ? "#d9d3c7" : "#3a4250";
-    ctx.fillText("SIMULATED ALERT", 36, 310);
-    ctx.fillText("Illustration only", 36, 350);
+    ctx.font = "700 36px Manrope, sans-serif";
+    ctx.fillText(kind === "phone" ? "PUSH" : "EMAIL", 36, 96);
+    ctx.font = "700 64px Anton, Impact, sans-serif";
+    ctx.fillText("MAN WITH", 36, 190);
+    ctx.fillText("BACKPACK", 36, 262);
+    ctx.font = "600 28px Manrope, sans-serif";
+    ctx.fillStyle = kind === "phone" ? "#efe8dc" : "#3a4250";
+    ctx.fillText("SIMULATED ALERT", 36, 330);
+    ctx.fillText("Illustration only", 36, 372);
   }, w, h);
 }

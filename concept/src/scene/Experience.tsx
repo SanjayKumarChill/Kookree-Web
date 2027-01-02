@@ -16,11 +16,12 @@ const KEYS: { t: number; pos: [number, number, number]; look: [number, number, n
   { t: 0.14, pos: [11, 9.4, 12.4], look: [2.2, 2.6, -0.6] },
   { t: 0.24, pos: [6.2, 5.4, 5.4], look: [3.2, 3.0, -1.2] },
   { t: 0.34, pos: [3.2, 2.55, 4.45], look: [3.2, 2.45, -0.7] },
-  { t: 0.52, pos: [3.2, 2.55, 4.45], look: [3.2, 2.45, -0.7] },
-  { t: 0.58, pos: [5.6, 2.35, -2.4], look: [3.15, 1.35, -6.4] },
-  { t: 0.66, pos: [0, 2.55, 12.2], look: [0, 2.3, 2.2] },
-  { t: 0.8, pos: [2.4, 3.2, 11.4], look: [2.8, 3.0, 4.5] },
-  { t: 1, pos: [2.4, 3.2, 11.4], look: [2.8, 3.0, 4.5] },
+  { t: 0.5, pos: [3.2, 2.55, 4.45], look: [3.2, 2.45, -0.7] },
+  { t: 0.58, pos: [3.35, 2.05, -0.4], look: [3.15, 1.35, -6.4] },
+  { t: 0.68, pos: [0, 2.7, 13.2], look: [0, 2.35, 2.2] },
+  { t: 0.78, pos: [0, 2.7, 13.2], look: [0, 2.35, 2.2] },
+  { t: 0.86, pos: [2.0, 3.35, 11.4], look: [2.1, 2.55, 4.5] },
+  { t: 1, pos: [2.0, 3.35, 11.4], look: [2.1, 2.55, 4.5] },
 ];
 
 function lerp(a: number, b: number, t: number) {
@@ -52,20 +53,27 @@ function sampleCamera(progress: number, mobile: boolean) {
     pos[1] += 1.4;
     pos[2] += 2.2;
   }
-  if (mobile && p >= 0.32 && p < 0.54) {
+  if (mobile && p >= 0.32 && p < 0.52) {
     pos[2] += 2.8;
     pos[1] += 0.15;
   }
-  if (mobile && p >= 0.56 && p < 0.74) {
-    pos[2] += 3.7;
-    pos[1] += 0.45;
+  if (mobile && p >= 0.52 && p < 0.68) {
+    pos[2] += 3.4;
+    pos[1] += 0.55;
   }
-  if (mobile && p >= 0.74) {
+  if (mobile && p >= 0.68 && p < 0.8) {
     pos[0] = 0;
-    pos[1] = 3.4;
-    pos[2] = 12.4;
+    pos[1] = 3.55;
+    pos[2] = 13.1;
     look[0] = 0;
-    look[1] = 2.15;
+    look[1] = 3.2;
+  }
+  if (mobile && p >= 0.8) {
+    pos[0] = 0;
+    pos[1] = 3.15;
+    pos[2] = 13.6;
+    look[0] = 0;
+    look[1] = 2.85;
   }
   return { pos, look };
 }
@@ -82,7 +90,7 @@ const BUILDINGS: [number, number, number, number, number][] = [
   [-9.2, 1.2, 3.2, 4.4, 3.6],
   [8.6, 2.4, 4.4, 3.2, 4.8],
   [-6.4, 6.2, 5, 2.8, 3.2],
-  [-1.4, 9.4, 3.6, 2.4, 4.2],
+  [-11.2, 9.6, 3.6, 2.4, 4.2],
   [10.4, 7.4, 2.8, 2.6, 5.8],
   [-1.5, -3.2, 2.2, 2.2, 2.2],
 ];
@@ -184,7 +192,7 @@ function Facility({ mobile, progress }: { mobile: boolean; progress: ProgressRef
   useFrame(() => {
     if (!group.current) return;
     const p = progress.current;
-    group.current.visible = p < 0.33 || (p >= 0.44 && p < 0.6);
+    group.current.visible = p < 0.33 || (p >= 0.44 && p < 0.66);
   });
   return (
     <group ref={group}>
@@ -246,7 +254,7 @@ function Detection({ progress }: { progress: ProgressRef }) {
   useEffect(() => () => label.dispose(), [label]);
   useFrame(() => {
     if (!group.current) return;
-    const show = range(progress.current, 0.46, 0.54) * (1 - range(progress.current, 0.58, 0.64));
+    const show = range(progress.current, 0.46, 0.54) * (1 - range(progress.current, 0.6, 0.64));
     group.current.visible = show > 0.02;
     group.current.scale.setScalar(0.9 + show * 0.1);
     group.current.traverse((obj) => {
@@ -264,7 +272,7 @@ function Detection({ progress }: { progress: ProgressRef }) {
         <meshBasicMaterial color="#f5c518" wireframe transparent opacity={0} />
       </mesh>
       <mesh position={[0, 2.72, 0]}>
-        <planeGeometry args={[3.3, 0.74]} />
+        <planeGeometry args={[3.4, 0.78]} />
         <meshBasicMaterial map={label} transparent opacity={0} toneMapped={false} side={THREE.DoubleSide} />
       </mesh>
     </group>
@@ -324,12 +332,12 @@ function FeedWall({ progress, mobile }: { progress: ProgressRef; mobile: boolean
 
   useFrame(() => {
     if (!group.current) return;
-    const show = range(progress.current, 0.56, 0.62) * (1 - range(progress.current, 0.68, 0.73));
+    const show = range(progress.current, 0.66, 0.72) * (1 - range(progress.current, 0.78, 0.84));
     group.current.visible = show > 0.02;
     group.current.position.z = 2.2 + (1 - show) * 1.6;
     group.current.children.forEach((child, index) => {
       const feed = WALL[index];
-      const isolate = range(progress.current, 0.64, 0.72);
+      const isolate = range(progress.current, 0.7, 0.76);
       const mesh = child as THREE.Mesh;
       const material = mesh.material as THREE.MeshBasicMaterial;
       material.opacity = show * (feed.match ? 1 : 1 - isolate * 0.78);
@@ -340,15 +348,15 @@ function FeedWall({ progress, mobile }: { progress: ProgressRef; mobile: boolean
   });
 
   const spread = mobile ? 0.7 : 1;
-  const size: [number, number] = mobile ? [1.92, 1.2] : [2.85, 1.78];
+  const size: [number, number] = mobile ? [1.58, 0.98] : [2.85, 1.78];
 
   return (
-    <group ref={group} position={[0, mobile ? 0.35 : 0.55, 2.2]} visible={false}>
+    <group ref={group} position={[0, mobile ? 0.2 : 0.55, 2.2]} visible={false}>
       {WALL.map((feed, index) => {
         const col = index % 2;
         const row = Math.floor(index / 2);
         const position: [number, number, number] = mobile
-          ? [(col - 0.5) * 2.08, 3.9 - row * 1.34, 0]
+          ? [(col - 0.5) * 1.7, 4.05 - row * 1.1, 0]
           : [feed.x * spread, feed.y, 0];
         return (
           <mesh key={feed.kind + feed.x} position={position}>
@@ -374,9 +382,9 @@ function AlertProps({ progress, mobile }: { progress: ProgressRef; mobile: boole
   );
   useFrame((state) => {
     if (!group.current) return;
-    const show = range(progress.current, 0.74, 0.82) * (1 - range(progress.current, 0.9, 0.96));
+    const show = range(progress.current, 0.82, 0.87) * (1 - range(progress.current, 0.89, 0.92));
     group.current.visible = show > 0.02;
-    const baseY = mobile ? 1.9 : 1.35;
+    const baseY = mobile ? 1.35 : 1.35;
     group.current.position.y = baseY - (1 - show) * 0.8;
     group.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.35) * 0.06;
     group.current.traverse((obj) => {
@@ -387,23 +395,23 @@ function AlertProps({ progress, mobile }: { progress: ProgressRef; mobile: boole
       material.opacity = show;
     });
   });
-  const scale = mobile ? 0.78 : 1;
+  const scale = mobile ? 0.9 : 1.02;
   return (
-    <group ref={group} position={[0, mobile ? 1.9 : 1.35, 4.5]} visible={false} scale={scale}>
-      <mesh position={mobile ? [0, 3.2, 0] : [1.9, 1.85, 0]} rotation={[0, mobile ? 0 : 0.08, 0]}>
-        <boxGeometry args={[1.2, 2.35, 0.1]} />
-        <meshStandardMaterial color="#151b24" metalness={0.4} roughness={0.3} />
+    <group ref={group} position={[0, mobile ? 1.35 : 1.35, 4.5]} visible={false} scale={scale}>
+      <mesh position={mobile ? [0, 2.7, 0] : [1.15, 1.7, 0]} rotation={[0, mobile ? 0 : 0.08, 0]}>
+        <boxGeometry args={[1.45, 2.85, 0.1]} />
+        <meshStandardMaterial color="#1c2430" metalness={0.35} roughness={0.32} />
       </mesh>
-      <mesh position={mobile ? [0, 3.2, 0.06] : [1.9, 1.85, 0.06]} rotation={[0, mobile ? 0 : 0.08, 0]}>
-        <planeGeometry args={[1.05, 2.15]} />
+      <mesh position={mobile ? [0, 2.7, 0.06] : [1.15, 1.7, 0.06]} rotation={[0, mobile ? 0 : 0.08, 0]}>
+        <planeGeometry args={[1.28, 2.62]} />
         <meshBasicMaterial map={phone} transparent toneMapped={false} />
       </mesh>
-      <mesh position={mobile ? [0, 0.85, 0] : [4.15, 1.9, 0]} rotation={[0, mobile ? 0 : -0.1, 0]}>
-        <boxGeometry args={[2.45, 1.58, 0.08]} />
+      <mesh position={mobile ? [0, 0.78, 0] : [3.55, 1.85, 0]} rotation={[0, mobile ? 0 : -0.1, 0]}>
+        <boxGeometry args={[2.7, 1.74, 0.08]} />
         <meshStandardMaterial color="#f4f1ea" />
       </mesh>
-      <mesh position={mobile ? [0, 0.85, 0.05] : [4.15, 1.9, 0.05]} rotation={[0, mobile ? 0 : -0.1, 0]}>
-        <planeGeometry args={[2.25, 1.42]} />
+      <mesh position={mobile ? [0, 0.78, 0.05] : [3.55, 1.85, 0.05]} rotation={[0, mobile ? 0 : -0.1, 0]}>
+        <planeGeometry args={[2.48, 1.56]} />
         <meshBasicMaterial map={email} transparent toneMapped={false} />
       </mesh>
     </group>
