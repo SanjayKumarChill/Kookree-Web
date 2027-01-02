@@ -398,11 +398,11 @@ function AlertProps({ progress, mobile }: { progress: ProgressRef; mobile: boole
   const scale = mobile ? 0.7 : 1.02;
   return (
     <group ref={group} position={[0, mobile ? 1.28 : 1.72, 4.5]} visible={false} scale={scale}>
-      <mesh position={mobile ? [0, 4.55, 0] : [1.15, 1.7, 0]} rotation={[0, mobile ? 0 : 0.08, 0]} scale={mobile ? 1 : 0.7}>
+      <mesh position={mobile ? [0, 4.98, 0] : [1.15, 1.96, 0]} rotation={[0, mobile ? 0 : 0.08, 0]} scale={mobile ? 1 : 0.58}>
         <boxGeometry args={[1.45, 2.85, 0.1]} />
         <meshStandardMaterial color="#8b95a3" metalness={0.45} roughness={0.28} />
       </mesh>
-      <mesh position={mobile ? [0, 4.55, 0.06] : [1.15, 1.7, 0.06]} rotation={[0, mobile ? 0 : 0.08, 0]} scale={mobile ? 1 : 0.7}>
+      <mesh position={mobile ? [0, 4.98, 0.06] : [1.15, 1.96, 0.06]} rotation={[0, mobile ? 0 : 0.08, 0]} scale={mobile ? 1 : 0.58}>
         <planeGeometry args={[1.28, 2.62]} />
         <meshBasicMaterial map={phone} transparent toneMapped={false} />
       </mesh>

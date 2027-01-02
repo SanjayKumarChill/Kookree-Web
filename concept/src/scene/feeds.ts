@@ -47,9 +47,9 @@ function paintScene(ctx: CanvasRenderingContext2D, kind: FeedKind, w: number, h:
       ctx.lineWidth = 5;
       ctx.strokeRect(w * 0.46, h * 0.38, 78, 108);
       ctx.fillStyle = "#f5c518";
-      ctx.font = "700 11px Manrope, sans-serif";
-      ctx.fillText("MAN WITH", w * 0.475, h * 0.355);
-      ctx.fillText("BACKPACK", w * 0.475, h * 0.395);
+      ctx.font = "700 18px Manrope, sans-serif";
+      ctx.fillText("MAN WITH", w * 0.46, h * 0.34);
+      ctx.fillText("BACKPACK", w * 0.46, h * 0.4);
     }
   } else if (kind === "lane") {
     ctx.strokeStyle = "#efe8dc";
@@ -91,16 +91,16 @@ function paintScene(ctx: CanvasRenderingContext2D, kind: FeedKind, w: number, h:
 
   ctx.fillStyle = "rgba(255,255,255,0.04)";
   for (let y = 0; y < h; y += 4) ctx.fillRect(0, y, w, 1);
-  ctx.fillStyle = "rgba(8,12,18,0.62)";
-  ctx.fillRect(0, 0, w, 42);
+  ctx.fillStyle = "rgba(8,12,18,0.72)";
+  ctx.fillRect(0, 0, w, 58);
   ctx.fillStyle = "#f5c518";
-  ctx.font = "700 20px Manrope, sans-serif";
-  ctx.fillText("SIMULATED", 16, 28);
+  ctx.font = "700 32px Manrope, sans-serif";
+  ctx.fillText("SIMULATED", 16, 40);
   if (kind === "match") {
     ctx.strokeStyle = "#f5c518";
     ctx.lineWidth = 10;
     ctx.strokeRect(6, 6, w - 12, h - 12);
-    ctx.fillText("MATCH", w - 98, 28);
+    ctx.fillText("MATCH", w - 132, 40);
   }
 }
 
