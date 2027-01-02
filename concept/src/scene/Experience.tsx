@@ -54,11 +54,11 @@ function sampleCamera(progress: number, mobile: boolean) {
     pos[2] += 2.2;
   }
   if (mobile && p >= 0.34 && p < 0.46) {
-    pos[2] += 3.1;
+    pos[2] += 3.6;
   }
   if (mobile && p >= 0.56 && p < 0.74) {
-    pos[2] += 4.6;
-    pos[1] += 0.55;
+    pos[2] += 3.7;
+    pos[1] += 0.45;
   }
   if (mobile && p >= 0.74 && p < 0.9) {
     pos[0] = 0;
@@ -283,10 +283,10 @@ function FeedPlane({ progress, texture, mobile }: { progress: ProgressRef; textu
     material.opacity = appear * (1 - hide);
     mesh.current.rotation.x = -peel * 1.25;
     mesh.current.position.set(3.2, 2.45 + peel * 1.7, -0.7 - peel * 0.8);
-    mesh.current.scale.setScalar(mobile ? 0.72 : 1);
+    mesh.current.scale.setScalar(mobile ? 0.66 : 1);
   });
   return (
-    <mesh ref={mesh} position={[3.2, 2.45, -0.7]} visible={false} scale={mobile ? 0.72 : 1}>
+    <mesh ref={mesh} position={[3.2, 2.45, -0.7]} visible={false} scale={mobile ? 0.66 : 1}>
       <planeGeometry args={[4.4, 2.75]} />
       <meshBasicMaterial map={texture} transparent opacity={0} side={THREE.DoubleSide} toneMapped={false} />
     </mesh>
@@ -325,7 +325,7 @@ function FeedWall({ progress, mobile }: { progress: ProgressRef; mobile: boolean
   });
 
   const spread = mobile ? 0.7 : 1;
-  const size: [number, number] = mobile ? [1.72, 1.08] : [2.85, 1.78];
+  const size: [number, number] = mobile ? [1.92, 1.2] : [2.85, 1.78];
 
   return (
     <group ref={group} position={[0, mobile ? 0.35 : 0.55, 2.2]} visible={false}>
@@ -333,7 +333,7 @@ function FeedWall({ progress, mobile }: { progress: ProgressRef; mobile: boolean
         const col = index % 2;
         const row = Math.floor(index / 2);
         const position: [number, number, number] = mobile
-          ? [(col - 0.5) * 1.92, 3.85 - row * 1.22, 0]
+          ? [(col - 0.5) * 2.08, 3.9 - row * 1.34, 0]
           : [feed.x * spread, feed.y, 0];
         return (
           <mesh key={feed.kind + feed.x} position={position}>
