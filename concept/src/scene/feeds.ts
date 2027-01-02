@@ -47,8 +47,9 @@ function paintScene(ctx: CanvasRenderingContext2D, kind: FeedKind, w: number, h:
       ctx.lineWidth = 5;
       ctx.strokeRect(w * 0.46, h * 0.38, 78, 108);
       ctx.fillStyle = "#f5c518";
-      ctx.font = "700 22px Manrope, sans-serif";
-      ctx.fillText("MAN WITH BACKPACK", w * 0.42, h * 0.34);
+      ctx.font = "700 11px Manrope, sans-serif";
+      ctx.fillText("MAN WITH", w * 0.475, h * 0.355);
+      ctx.fillText("BACKPACK", w * 0.475, h * 0.395);
     }
   } else if (kind === "lane") {
     ctx.strokeStyle = "#efe8dc";

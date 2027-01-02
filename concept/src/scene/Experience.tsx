@@ -70,10 +70,10 @@ function sampleCamera(progress: number, mobile: boolean) {
   }
   if (mobile && p >= 0.8) {
     pos[0] = 0;
-    pos[1] = 3.15;
-    pos[2] = 13.6;
+    pos[1] = 3.55;
+    pos[2] = 12.2;
     look[0] = 0;
-    look[1] = 2.85;
+    look[1] = 3.25;
   }
   return { pos, look };
 }
@@ -382,7 +382,7 @@ function AlertProps({ progress, mobile }: { progress: ProgressRef; mobile: boole
   );
   useFrame((state) => {
     if (!group.current) return;
-    const show = range(progress.current, 0.82, 0.87) * (1 - range(progress.current, 0.89, 0.92));
+    const show = range(progress.current, 0.82, 0.87);
     group.current.visible = show > 0.02;
     const baseY = mobile ? 1.35 : 1.35;
     group.current.position.y = baseY - (1 - show) * 0.8;
@@ -395,22 +395,22 @@ function AlertProps({ progress, mobile }: { progress: ProgressRef; mobile: boole
       material.opacity = show;
     });
   });
-  const scale = mobile ? 0.9 : 1.02;
+  const scale = mobile ? 0.76 : 1.02;
   return (
-    <group ref={group} position={[0, mobile ? 1.35 : 1.35, 4.5]} visible={false} scale={scale}>
-      <mesh position={mobile ? [0, 2.7, 0] : [1.15, 1.7, 0]} rotation={[0, mobile ? 0 : 0.08, 0]}>
+    <group ref={group} position={[0, mobile ? 1.05 : 1.35, 4.5]} visible={false} scale={scale}>
+      <mesh position={mobile ? [0, 4.35, 0] : [1.15, 1.7, 0]} rotation={[0, mobile ? 0 : 0.08, 0]}>
         <boxGeometry args={[1.45, 2.85, 0.1]} />
         <meshStandardMaterial color="#1c2430" metalness={0.35} roughness={0.32} />
       </mesh>
-      <mesh position={mobile ? [0, 2.7, 0.06] : [1.15, 1.7, 0.06]} rotation={[0, mobile ? 0 : 0.08, 0]}>
+      <mesh position={mobile ? [0, 4.35, 0.06] : [1.15, 1.7, 0.06]} rotation={[0, mobile ? 0 : 0.08, 0]}>
         <planeGeometry args={[1.28, 2.62]} />
         <meshBasicMaterial map={phone} transparent toneMapped={false} />
       </mesh>
-      <mesh position={mobile ? [0, 0.78, 0] : [3.55, 1.85, 0]} rotation={[0, mobile ? 0 : -0.1, 0]}>
+      <mesh position={mobile ? [0, 1.95, 0] : [3.55, 1.85, 0]} rotation={[0, mobile ? 0 : -0.1, 0]}>
         <boxGeometry args={[2.7, 1.74, 0.08]} />
         <meshStandardMaterial color="#f4f1ea" />
       </mesh>
-      <mesh position={mobile ? [0, 0.78, 0.05] : [3.55, 1.85, 0.05]} rotation={[0, mobile ? 0 : -0.1, 0]}>
+      <mesh position={mobile ? [0, 1.95, 0.05] : [3.55, 1.85, 0.05]} rotation={[0, mobile ? 0 : -0.1, 0]}>
         <planeGeometry args={[2.48, 1.56]} />
         <meshBasicMaterial map={email} transparent toneMapped={false} />
       </mesh>
@@ -421,10 +421,15 @@ function AlertProps({ progress, mobile }: { progress: ProgressRef; mobile: boole
 function Rig({ progress, mobile }: { progress: ProgressRef; mobile: boolean }) {
   const { camera } = useThree();
   const look = useMemo(() => new THREE.Vector3(), []);
-  useFrame(() => {
+  const target = useMemo(() => new THREE.Vector3(), []);
+  const aim = useMemo(() => new THREE.Vector3(), []);
+  useFrame((_, delta) => {
     const sample = sampleCamera(progress.current, mobile);
-    camera.position.lerp(new THREE.Vector3(...sample.pos), 0.28);
-    look.lerp(new THREE.Vector3(...sample.look), 0.28);
+    const follow = 1 - Math.exp(-delta * 20);
+    target.set(...sample.pos);
+    aim.set(...sample.look);
+    camera.position.lerp(target, follow);
+    look.lerp(aim, follow);
     camera.lookAt(look);
   });
   return null;
@@ -458,7 +463,7 @@ export function Experience({ progress, mobile }: { progress: ProgressRef; mobile
       dpr={mobile ? [1, 1.25] : [1, 1.6]}
       camera={{ position: [15, 11, 17], fov: mobile ? 52 : 42, near: 0.1, far: 90 }}
       gl={{ antialias: !mobile, powerPreference: "high-performance", alpha: false }}
-      shadows={!mobile}
+      shadows={mobile ? false : "percentage"}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.28;
