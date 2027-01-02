@@ -130,6 +130,7 @@ export default function App() {
   const progress = useRef(0);
   const storyRef = useRef<HTMLDivElement>(null);
   const [fade, setFade] = useState(1);
+  const [copyFade, setCopyFade] = useState(1);
   const [overClose, setOverClose] = useState(false);
   const [progressView, setProgressView] = useState(0);
 
@@ -152,9 +153,9 @@ export default function App() {
         setProgressView(next);
         const close = document.getElementById("contact");
         const top = close ? close.getBoundingClientRect().top : window.innerHeight;
-        const fadeStart = window.innerHeight * 0.92;
-        const fadeEnd = window.innerHeight * 0.42;
-        setFade(Math.min(1, Math.max(0, (top - fadeEnd) / (fadeStart - fadeEnd))));
+        const vh = window.innerHeight;
+        setFade(Math.min(1, Math.max(0, (top - vh * 0.18) / (vh * 0.4))));
+        setCopyFade(Math.min(1, Math.max(0, (top - vh * 0.58) / (vh * 0.28))));
         setOverClose(top < 88);
       });
     };
@@ -192,7 +193,7 @@ export default function App() {
         </Suspense>
       </div>
 
-      <div className="copy" style={{ opacity: fade }}>
+      <div className="copy" style={{ opacity: copyFade, visibility: copyFade < 0.04 ? "hidden" : "visible" }}>
         <p className="eyebrow">{chapter.kicker}</p>
         <h1>{chapter.title}</h1>
         <p>{chapter.line}</p>

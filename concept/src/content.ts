@@ -76,14 +76,14 @@ export const chapters = [
   {
     id: "query",
     from: 0.66,
-    to: 0.8,
+    to: 0.82,
     kicker: "Plain language",
     title: "Man with backpack.",
     line: "The matching camera is isolated from the wall of feeds.",
   },
   {
     id: "alert",
-    from: 0.8,
+    from: 0.82,
     to: 0.92,
     kicker: "Alerts",
     title: "Set real-time alerts in plain language.",

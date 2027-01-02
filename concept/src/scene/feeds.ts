@@ -149,8 +149,13 @@ export function makeAlertTexture(kind: "phone" | "email") {
   const w = kind === "phone" ? 420 : 860;
   const h = kind === "phone" ? 860 : 540;
   return canvasTexture((ctx) => {
-    ctx.fillStyle = kind === "phone" ? "#10161e" : "#f4f1ea";
+    ctx.fillStyle = kind === "phone" ? "#1a2330" : "#f4f1ea";
     ctx.fillRect(0, 0, w, h);
+    if (kind === "phone") {
+      ctx.strokeStyle = "#d5dbe3";
+      ctx.lineWidth = 10;
+      ctx.strokeRect(8, 8, w - 16, h - 16);
+    }
     ctx.fillStyle = "#f5c518";
     ctx.fillRect(0, 0, w, 22);
     ctx.fillStyle = kind === "phone" ? "#f5c518" : "#0b1220";

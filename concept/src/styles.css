@@ -157,7 +157,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   position: relative;
   z-index: 4;
   background: #0c0e13;
-  padding: 120px 20px 40px;
+  padding: 96px 20px 40px;
   border-top: 1px solid var(--line);
 }
 .close h2 { font-size: clamp(40px, 7vw, 84px); }
@@ -235,7 +235,7 @@ footer {
   .figures, .contact-card { grid-template-columns: 1fr; }
   .rail { display: none; }
   .story { height: 680vh; }
-  .close { padding-top: 132px; }
+  .close { padding-top: 104px; }
 }
 
 @media (max-width: 420px) {

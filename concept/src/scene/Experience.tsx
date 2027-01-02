@@ -332,7 +332,7 @@ function FeedWall({ progress, mobile }: { progress: ProgressRef; mobile: boolean
 
   useFrame(() => {
     if (!group.current) return;
-    const show = range(progress.current, 0.66, 0.72) * (1 - range(progress.current, 0.78, 0.84));
+    const show = range(progress.current, 0.66, 0.72) * (1 - range(progress.current, 0.74, 0.78));
     group.current.visible = show > 0.02;
     group.current.position.z = 2.2 + (1 - show) * 1.6;
     group.current.children.forEach((child, index) => {
@@ -382,9 +382,9 @@ function AlertProps({ progress, mobile }: { progress: ProgressRef; mobile: boole
   );
   useFrame((state) => {
     if (!group.current) return;
-    const show = range(progress.current, 0.82, 0.87);
+    const show = range(progress.current, 0.78, 0.83);
     group.current.visible = show > 0.02;
-    const baseY = mobile ? 1.35 : 1.35;
+    const baseY = mobile ? 1.05 : 1.72;
     group.current.position.y = baseY - (1 - show) * 0.8;
     group.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.35) * 0.06;
     group.current.traverse((obj) => {
@@ -397,20 +397,20 @@ function AlertProps({ progress, mobile }: { progress: ProgressRef; mobile: boole
   });
   const scale = mobile ? 0.76 : 1.02;
   return (
-    <group ref={group} position={[0, mobile ? 1.05 : 1.35, 4.5]} visible={false} scale={scale}>
-      <mesh position={mobile ? [0, 4.35, 0] : [1.15, 1.7, 0]} rotation={[0, mobile ? 0 : 0.08, 0]}>
+    <group ref={group} position={[0, mobile ? 1.05 : 1.72, 4.5]} visible={false} scale={scale}>
+      <mesh position={mobile ? [0, 4.35, 0] : [1.15, 1.92, 0]} rotation={[0, mobile ? 0 : 0.08, 0]} scale={mobile ? 1 : 0.82}>
         <boxGeometry args={[1.45, 2.85, 0.1]} />
-        <meshStandardMaterial color="#1c2430" metalness={0.35} roughness={0.32} />
+        <meshStandardMaterial color="#8b95a3" metalness={0.45} roughness={0.28} />
       </mesh>
-      <mesh position={mobile ? [0, 4.35, 0.06] : [1.15, 1.7, 0.06]} rotation={[0, mobile ? 0 : 0.08, 0]}>
+      <mesh position={mobile ? [0, 4.35, 0.06] : [1.15, 1.92, 0.06]} rotation={[0, mobile ? 0 : 0.08, 0]} scale={mobile ? 1 : 0.82}>
         <planeGeometry args={[1.28, 2.62]} />
         <meshBasicMaterial map={phone} transparent toneMapped={false} />
       </mesh>
-      <mesh position={mobile ? [0, 1.95, 0] : [3.55, 1.85, 0]} rotation={[0, mobile ? 0 : -0.1, 0]}>
+      <mesh position={mobile ? [0, 1.95, 0] : [3.55, 1.95, 0]} rotation={[0, mobile ? 0 : -0.1, 0]}>
         <boxGeometry args={[2.7, 1.74, 0.08]} />
         <meshStandardMaterial color="#f4f1ea" />
       </mesh>
-      <mesh position={mobile ? [0, 1.95, 0.05] : [3.55, 1.85, 0.05]} rotation={[0, mobile ? 0 : -0.1, 0]}>
+      <mesh position={mobile ? [0, 1.95, 0.05] : [3.55, 1.95, 0.05]} rotation={[0, mobile ? 0 : -0.1, 0]}>
         <planeGeometry args={[2.48, 1.56]} />
         <meshBasicMaterial map={email} transparent toneMapped={false} />
       </mesh>
