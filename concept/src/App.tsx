@@ -155,7 +155,7 @@ export default function App() {
         const top = close ? close.getBoundingClientRect().top : window.innerHeight;
         const vh = window.innerHeight;
         setFade(Math.min(1, Math.max(0, (top - vh * 0.18) / (vh * 0.4))));
-        setCopyFade(Math.min(1, Math.max(0, (top - vh * 0.58) / (vh * 0.28))));
+        setCopyFade(Math.min(1, Math.max(0, (top - vh * 0.92) / (vh * 0.07))));
         setOverClose(top < 88);
       });
     };
